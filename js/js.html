@@ -1,0 +1,1679 @@
+<!doctype html>
+<html lang="hr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript u web razvoju — praktični vodič</title>
+  <meta name="description"
+    content="Praktični vodič kroz JavaScript na hrvatskom: osnove, nizovi i metode map/filter/reduce, objekti, Map i Set te moduli. Primjeri koji se mogu urediti i pokrenuti.">
+  <meta property="og:title" content="JavaScript — praktični vodič za programere">
+  <meta property="og:description"
+    content="Osnove, nizovi, objekti, Map/Set i moduli uz primjere koje pokrećeš u pregledniku.">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=general-sans@400,500,600,700&display=swap"
+    rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23f2d62e'/%3E%3Ctext x='29' y='28' font-family='Arial' font-weight='700' font-size='15' text-anchor='end' fill='%231f1d18'%3EJS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="toc">Poglavlja</button>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">JS</span>JavaScript vodič</a>
+      <div class="topbar-progress" aria-hidden="true"><span></span></div>
+      <a class="w3-link" href="https://www.w3schools.com/js/default.asp" target="_blank" rel="noopener">W3Schools JS
+        Tutorial ↗</a>
+    </div>
+  </header>
+
+  <div class="scrim"></div>
+  <div class="layout">
+    <aside class="sidebar" id="toc" aria-label="Sadržaj">
+      <nav class="toc">
+        <div class="toc-label">Sadržaj</div>
+        <ol>
+          <li><a href="#uvod"><span class="num">00</span>Kako koristiti vodič</a></li>
+          <li><a href="#osnove"><span class="num">01</span>Prvi koraci</a>
+            <ol class="sub">
+              <li><a href="#osnove-gdje">Gdje se JS izvršava</a></li>
+              <li><a href="#osnove-tipovi">Tipovi podataka</a></li>
+              <li><a href="#osnove-operatori">Operatori i usporedba</a></li>
+              <li><a href="#osnove-stringovi">Template stringovi</a></li>
+            </ol>
+          </li>
+          <li><a href="#temelji"><span class="num">02</span>Temelji jezika</a>
+            <ol class="sub">
+              <li><a href="#temelji-varijable">const i let</a></li>
+              <li><a href="#temelji-funkcije">Funkcije</a></li>
+              <li><a href="#temelji-uvjeti">if i switch</a></li>
+              <li><a href="#temelji-petlje">Petlje</a></li>
+              <li><a href="#temelji-greske">Rukovanje greškama</a></li>
+            </ol>
+          </li>
+          <li><a href="#nizovi"><span class="num">03</span>Nizovi i metode</a>
+            <ol class="sub">
+              <li><a href="#nizovi-osnove">Rad s nizovima</a></li>
+              <li><a href="#nizovi-callback">Callback funkcije</a></li>
+              <li><a href="#nizovi-map">map, filter, reduce</a></li>
+              <li><a href="#nizovi-find">find, some, forEach, join</a></li>
+              <li><a href="#nizovi-lanac">Ulančavanje</a></li>
+            </ol>
+          </li>
+          <li><a href="#objekti"><span class="num">04</span>Objekti</a>
+            <ol class="sub">
+              <li><a href="#objekti-literali">Literali i ugniježđeni objekti</a></li>
+              <li><a href="#objekti-pristup">Točka i uglate zagrade</a></li>
+              <li><a href="#objekti-optional">?. i ??</a></li>
+              <li><a href="#objekti-bool">!! i truthy/falsy</a></li>
+              <li><a href="#objekti-spread">Spread i uvjetna svojstva</a></li>
+            </ol>
+          </li>
+          <li><a href="#mapset"><span class="num">05</span>Map i Set</a>
+            <ol class="sub">
+              <li><a href="#mapset-map">Map</a></li>
+              <li><a href="#mapset-set">Set</a></li>
+              <li><a href="#mapset-kada">Kada što koristiti</a></li>
+              <li><a href="#mapset-graf">Obilazak grafa</a></li>
+            </ol>
+          </li>
+          <li><a href="#moduli"><span class="num">06</span>Moduli i organizacija</a>
+            <ol class="sub">
+              <li><a href="#moduli-sintaksa">import i export</a></li>
+              <li><a href="#moduli-kompozicija">Orkestrator i pomoćni moduli</a></li>
+              <li><a href="#moduli-isprobaj">Isprobaj module</a></li>
+            </ol>
+          </li>
+          <li><a href="#provjera"><span class="num">07</span>Samoprovjera</a></li>
+        </ol>
+      </nav>
+    </aside>
+    <main id="sadrzaj">
+
+      <!-- ================= HERO ================= -->
+      <section class="hero" id="top">
+        <div>
+          <p class="eyebrow">// praktični vodič · primjeri se pokreću u pregledniku</p>
+          <h1>JavaScript koji ćeš <mark>stvarno</mark> koristiti.</h1>
+          <p class="hero-lead">Vodič za programere koji znaju logiku programiranja, ali nemaju puno iskustva s web
+            razvojem. Od osnova do nizova, objekata, Map/Set struktura i modula.</p>
+          <div class="hero-meta">
+            <span><strong>7</strong> poglavlja</span>
+            <span><strong>30+</strong> primjera za uređivanje</span>
+            <span><strong>kviz</strong> na kraju svakog poglavlja</span>
+          </div>
+        </div>
+        <pre class="hero-code" aria-label="Primjer JavaScript koda"><code><span class="ln">1</span><span class="tok-kw">const</span> elements = <span class="tok-fn">getElements</span>();
+<span class="ln">2</span>
+<span class="ln">3</span><span class="tok-kw">const</span> totalLength = elements
+<span class="ln">4</span>  .<span class="tok-fn">filter</span>((e) <span class="tok-kw">=&gt;</span> e.<span class="tok-prop">isActive</span>)
+<span class="ln">5</span>  .<span class="tok-fn">reduce</span>((sum, e) <span class="tok-kw">=&gt;</span> sum + e.<span class="tok-prop">A_LENGTH</span>, <span class="tok-num">0</span>);
+<span class="ln">6</span>
+<span class="ln">7</span><span class="tok-kw">const</span> byId = <span class="tok-kw">new</span> <span class="tok-fn">Map</span>(
+<span class="ln">8</span>  elements.<span class="tok-fn">map</span>((e) <span class="tok-kw">=&gt;</span> [e.<span class="tok-prop">A_ELEMENT_ID</span>, e])
+<span class="ln">9</span>);
+<span class="ln">10</span>
+<span class="ln">11</span><span class="tok-kw">const</span> info = { ...base, length: totalLength };</code></pre>
+      </section>
+
+      <!-- ================= 00 UVOD ================= -->
+      <section class="chapter" id="uvod" aria-labelledby="uvod-h">
+        <div class="ch-head">
+          <span class="ch-num">00</span>
+          <h2 id="uvod-h">Kako koristiti vodič</h2>
+          <p class="ch-intro">Glavni izvor je <a href="https://www.w3schools.com/js/default.asp" target="_blank"
+              rel="noopener">W3Schools JavaScript Tutorial</a>. Ovdje je gradivo sažeto, prevedeno i poredano prema
+            onome što ćeš najčešće trebati u stvarnom projektu.</p>
+        </div>
+
+        <div class="topic">
+          <p>Poglavlja 02–06 prate dokument <strong>„Development Skills Overview”</strong>. Zato primjeri
+            koriste podatke slične onima iz projekta: elemente klima-komore (ventilator, filtar, izmjenjivač topline) sa
+            svojstvima poput <code>A_ELEMENT_ID</code>, <code>A_LENGTH</code> i <code>type</code>.</p>
+          <ul>
+            <li><strong>Tamni blokovi koda su uređivači.</strong> Klikni u kod, promijeni ga i pritisni <strong>▶
+                Pokreni</strong> (ili <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). Rezultat se ispisuje u konzoli ispod.</li>
+            <li><strong>Vrati</strong> vraća originalni primjer — slobodno eksperimentiraj.</li>
+            <li>Na dnu svake teme je poveznica na odgovarajuću W3Schools stranicu ako želiš više detalja.</li>
+            <li>Na kraju svakog poglavlja je kratki kviz, a na kraju vodiča popis za samoprovjeru.</li>
+          </ul>
+          <div class="play" data-play data-file="probaj.js">
+            <script type="text/plain">
+      // Promijeni ime i pokreni kod
+      const ime = "Ana";
+      console.log("Pozdrav, " + ime + "!");
+      console.log(2 + 3 * 4);
+    </script>
+          </div>
+          <div class="note tip"><strong>Savjet</strong>
+            <p>Isti kod možeš pokrenuti i u bilo kojem pregledniku: pritisni <kbd>F12</kbd>, otvori karticu
+              <strong>Console</strong> i zalijepi kod. Tako ćeš raditi i kad budeš tražio greške u pravom projektu.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 01 OSNOVE ================= -->
+      <section class="chapter" id="osnove" aria-labelledby="osnove-h">
+        <div class="ch-head">
+          <span class="ch-num">01</span>
+          <h2 id="osnove-h">Prvi koraci</h2>
+          <p class="ch-intro">Kratki pregled onoga što treba znati prije nego kreneš na teme iz projekta: gdje
+            JavaScript živi, koji tipovi podataka postoje i kako se uspoređuju vrijednosti.</p>
+        </div>
+
+        <article class="topic" id="osnove-gdje">
+          <h3><span class="tnum">1.1</span>Gdje se JavaScript izvršava</h3>
+          <p>JavaScript je programski jezik weba — svaki moderni preglednik ga izvršava, a isti jezik se pomoću
+            <strong>Node.js</strong> koristi i na serveru i u alatima. Za razliku od C-a ili C++-a, kod se ne kompajlira
+            unaprijed: preglednik ga učita i izvrši.</p>
+          <p>U HTML stranicu JavaScript se dodaje oznakom <code>&lt;script&gt;</code>, najčešće kao vanjska datoteka:
+          </p>
+          <div class="code" data-static data-file="index.html" data-lang="html">
+            <script type="text/plain">
+      <!-- vanjska skripta (preporučeno) -->
+            <script src="app.js"><\/script>
+
+      <!-- ES modul: omogućuje import/export (poglavlje 06) -->
+      <script type="module" src="main.js"><\/script>
+    </script>
+          </div>
+          <p>Za ispis vrijednosti tijekom učenja i traženja grešaka koristi se <code>console.log()</code>. Komentari se
+            pišu s <code>//</code> (jedna linija) ili <code>/* ... */</code> (više linija).</p>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_intro.asp" target="_blank"
+              rel="noopener">W3Schools — JS Introduction</a> · <a href="https://www.w3schools.com/js/js_whereto.asp"
+              target="_blank" rel="noopener">JS Where To</a> · <a href="https://www.w3schools.com/js/js_output.asp"
+              target="_blank" rel="noopener">JS Output</a> · <a href="https://www.w3schools.com/js/js_comments.asp"
+              target="_blank" rel="noopener">JS Comments</a></p>
+        </article>
+
+        <article class="topic" id="osnove-tipovi">
+          <h3><span class="tnum">1.2</span>Tipovi podataka</h3>
+          <p>JavaScript je <strong>dinamički tipiziran</strong>: varijabla nema fiksni tip, tip ima vrijednost.
+            Operatorom <code>typeof</code> provjeravaš koji je tip neke vrijednosti.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tip</th>
+                  <th>Primjer</th>
+                  <th>Napomena</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>string</td>
+                  <td><code>"A_100"</code>, <code>'filtar'</code></td>
+                  <td>Tekst, u navodnicima</td>
+                </tr>
+                <tr>
+                  <td>number</td>
+                  <td><code>1000</code>, <code>0.75</code></td>
+                  <td>Nema posebnog int/float — sve je number</td>
+                </tr>
+                <tr>
+                  <td>boolean</td>
+                  <td><code>true</code>, <code>false</code></td>
+                  <td>Logička vrijednost</td>
+                </tr>
+                <tr>
+                  <td>undefined</td>
+                  <td><code>undefined</code></td>
+                  <td>Vrijednost nije postavljena</td>
+                </tr>
+                <tr>
+                  <td>null</td>
+                  <td><code>null</code></td>
+                  <td>Namjerno „prazno”</td>
+                </tr>
+                <tr>
+                  <td>object</td>
+                  <td><code>{ width: 1000 }</code>, <code>[1, 2]</code></td>
+                  <td>Objekti, nizovi, Map, Set…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="play" data-play data-file="tipovi.js">
+            <script type="text/plain">
+      console.log(typeof "A_100");     // string
+      console.log(typeof 1000);        // number
+      console.log(typeof true);        // boolean
+      console.log(typeof undefined);   // undefined
+      console.log(typeof { a: 1 });    // object
+      console.log(typeof [1, 2, 3]);   // object (!) — za nizove koristi Array.isArray
+      console.log(Array.isArray([1, 2, 3]));
+      console.log(typeof null);        // object — poznata povijesna greška jezika
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_datatypes.asp" target="_blank"
+              rel="noopener">W3Schools — JS Data Types</a> · <a href="https://www.w3schools.com/js/js_typeof.asp"
+              target="_blank" rel="noopener">JS typeof</a></p>
+        </article>
+
+        <article class="topic" id="osnove-operatori">
+          <h3><span class="tnum">1.3</span>Operatori i usporedba</h3>
+          <p>Aritmetički operatori (<code>+ - * / %</code>) rade kao u drugim jezicima. Najvažnija razlika je kod
+            usporedbe: <code>==</code> prije usporedbe pretvara tipove, a <code>===</code> uspoređuje i vrijednost i
+            tip.</p>
+          <div class="play" data-play data-file="usporedba.js">
+            <script type="text/plain">
+      console.log(5 == "5");    // true  — "5" je pretvoren u broj
+      console.log(5 === "5");   // false — različiti tipovi
+      console.log(0 == false);  // true
+      console.log(0 === false); // false
+
+      // Logički operatori: && (i), || (ili), ! (ne)
+      const width = 1000;
+      console.log(width > 500 && width < 2000);
+      console.log(!true);
+    </script>
+          </div>
+          <div class="note"><strong>Pravilo</strong>
+            <p>Uvijek koristi <code>===</code> i <code>!==</code>. Tako izbjegavaš neočekivane pretvorbe tipova.</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_operators.asp" target="_blank"
+              rel="noopener">W3Schools — JS Operators</a> · <a href="https://www.w3schools.com/js/js_comparisons.asp"
+              target="_blank" rel="noopener">JS Comparisons</a></p>
+        </article>
+
+        <article class="topic" id="osnove-stringovi">
+          <h3><span class="tnum">1.4</span>Template stringovi</h3>
+          <p>Umjesto spajanja stringova s <code>+</code>, koristi obrnute navodnike (backtick) <code>`</code> i <code>${...}</code>
+            za umetanje vrijednosti. Čitljivije je i podržava više redaka.</p>
+          <div class="play" data-play data-file="template.js">
+            <script type="text/plain">
+      const unitId = "A_100";
+      const width = 1000;
+      const height = 900;
+
+      console.log("Jedinica " + unitId + ": " + width + "x" + height);
+      console.log(`Jedinica ${unitId}: ${width}x${height} mm`);
+      console.log(`Površina presjeka: ${(width * height) / 1e6} m²`);
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_string_templates.asp" target="_blank"
+              rel="noopener">W3Schools — JS Template Strings</a></p>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Prvi koraci</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Što ispisuje sljedeći kod?</p>
+            <pre><code>console.log(10 === "10");</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>true</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>false</code></button>
+              <button class="quiz-opt" data-opt="c" type="button">Greška</button>
+            </div>
+            <p class="quiz-fb"><code>===</code> uspoređuje i tip: broj 10 i string "10" nisu isti tip.</p>
+          </div>
+          <div class="quiz" data-answer="c">
+            <p class="quiz-q">Što vraća <code>typeof [1, 2, 3]</code>?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>"array"</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>"list"</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>"object"</code></button>
+            </div>
+            <p class="quiz-fb">Nizovi su posebna vrsta objekata. Za provjeru niza koristi <code>Array.isArray()</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02 TEMELJI ================= -->
+      <section class="chapter" id="temelji" aria-labelledby="temelji-h">
+        <div class="ch-head">
+          <span class="ch-num">02</span>
+          <h2 id="temelji-h">Temelji jezika <span class="ch-badge">obavezno</span></h2>
+          <p class="ch-intro">Varijable, funkcije, uvjeti, petlje i greške. Ovo moraš znati bez razmišljanja — sve
+            ostalo se gradi na tome.</p>
+        </div>
+
+        <article class="topic" id="temelji-varijable">
+          <h3><span class="tnum">2.1</span>Varijable i konstante: <code>const</code> i <code>let</code></h3>
+          <p>U modernom JavaScriptu koriste se dvije ključne riječi. Obje imaju <strong>blokovski doseg</strong> —
+            vrijede samo unutar vitičastih zagrada <code>{ }</code> u kojima su deklarirane i ne mogu se ponovno
+            deklarirati u istom dosegu.</p>
+          <ul>
+            <li><code>const</code> — vrijednost se ne može ponovno dodijeliti. <strong>Koristi je po defaultu.</strong>
+            </li>
+            <li><code>let</code> — kad se vrijednost mijenja (brojač, zbroj, stanje).</li>
+            <li><code>var</code> — stari način, bez blokovskog dosega. U novom kodu ga ne koristimo.</li>
+          </ul>
+          <div class="play" data-play data-file="varijable.js">
+            <script type="text/plain">
+      const unitId = "A_100";
+      let retryCount = 0;
+
+      retryCount = retryCount + 1;
+      retryCount++;
+      console.log(unitId, retryCount);
+
+      // const zabranjuje novu dodjelu, ali NE zabranjuje promjenu sadržaja objekta
+      const cfg = { width: 1000 };
+      cfg.width = 1200;          // dozvoljeno
+      console.log(cfg);
+
+      try {
+        unitId = "B_200";        // nije dozvoljeno
+      } catch (err) {
+        console.log("Greška:", err.message);
+      }
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_variables.asp" target="_blank"
+              rel="noopener">W3Schools — JS Variables</a> · <a href="https://www.w3schools.com/js/js_let.asp"
+              target="_blank" rel="noopener">JS Let</a> · <a href="https://www.w3schools.com/js/js_const.asp"
+              target="_blank" rel="noopener">JS Const</a> · <a href="https://www.w3schools.com/js/js_scope.asp"
+              target="_blank" rel="noopener">JS Scope</a></p>
+        </article>
+
+        <article class="topic" id="temelji-funkcije">
+          <h3><span class="tnum">2.2</span>Funkcije: deklaracija i poziv</h3>
+          <p>Funkcija je blok koda koji se izvršava kad ga pozoveš. Prima <strong>parametre</strong>, a vrijednost vraća
+            naredbom <code>return</code>. Ako nema <code>return</code>, funkcija vraća <code>undefined</code>.</p>
+          <div class="play" data-play data-file="funkcije.js">
+            <script type="text/plain">
+      // Deklaracija funkcije
+      function getWidth(element) {
+        return element.A_WIDTH;
+      }
+
+      // Poziv funkcije
+      const fan = { A_WIDTH: 1000, A_HEIGHT: 900 };
+      console.log(getWidth(fan));
+
+      // Zadana (default) vrijednost parametra
+      function describe(element, unit = "mm") {
+        return `${element.A_WIDTH} x ${element.A_HEIGHT} ${unit}`;
+      }
+      console.log(describe(fan));
+      console.log(describe(fan, "milimetara"));
+    </script>
+          </div>
+          <p><strong>Arrow funkcije</strong> (<code>=&gt;</code>) su kraći zapis. Vidjet ćeš ih posvuda, posebno uz
+            metode nizova u poglavlju 03. Ako tijelo ima samo jedan izraz, <code>return</code> i vitičaste zagrade se
+            mogu izostaviti.</p>
+          <div class="play" data-play data-file="arrow.js">
+            <script type="text/plain">
+      // Tri ekvivalentna zapisa
+      function double1(x) { return x * 2; }
+      const double2 = (x) => { return x * 2; };
+      const double3 = (x) => x * 2;      // implicitni return
+
+      console.log(double1(5), double2(5), double3(5));
+
+      // Kad vraćaš objekt u kratkom zapisu, stavi ga u zagrade
+      const toInfo = (id) => ({ id, active: true });
+      console.log(toInfo("E1"));
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_function_intro.asp" target="_blank"
+              rel="noopener">W3Schools — JS Functions</a> · <a
+              href="https://www.w3schools.com/js/js_function_parameters.asp" target="_blank" rel="noopener">Function
+              Parameters</a> · <a href="https://www.w3schools.com/js/js_function_return.asp" target="_blank"
+              rel="noopener">Function Return</a> · <a href="https://www.w3schools.com/js/js_arrow_function.asp"
+              target="_blank" rel="noopener">Arrow Functions</a></p>
+        </article>
+
+        <article class="topic" id="temelji-uvjeti">
+          <h3><span class="tnum">2.3</span>Uvjeti: <code>if</code> i <code>switch</code></h3>
+          <p><code>if / else if / else</code> izvršava kod ovisno o uvjetu. Čest obrazac u projektu je <strong>„guard
+              clause”</strong>: na početku funkcije provjeriš neispravan ulaz i odmah prekineš.</p>
+          <div class="play" data-play data-file="if.js">
+            <script type="text/plain">
+      function getArea(element) {
+        if (!element) throw new Error("Element missing");   // guard clause
+        if (element.A_WIDTH <= 0) {
+          return 0;
+        } else if (element.A_WIDTH > 5000) {
+          console.warn("Neuobičajeno široka jedinica");
+        }
+        return element.A_WIDTH * element.A_HEIGHT;
+      }
+
+      console.log(getArea({ A_WIDTH: 1000, A_HEIGHT: 900 }));
+      console.log(getArea({ A_WIDTH: 6000, A_HEIGHT: 900 }));
+      console.log(getArea(null));   // baca grešku
+    </script>
+          </div>
+          <p><code>switch</code> je pregledniji kad jednu vrijednost uspoređuješ s puno mogućnosti — npr. tip elementa.
+            Ne zaboravi <code>break</code> (ili <code>return</code>), a u <code>default</code> granu stavi grešku za
+            nepoznate vrijednosti. <code>switch</code> koristi strogu usporedbu (<code>===</code>).</p>
+          <div class="play" data-play data-file="switch.js">
+            <script type="text/plain">
+      function getLabel(elementType) {
+        switch (elementType) {
+          case "CFG_FAN_ELEMENT":
+            return "Ventilator";
+          case "CFG_FILTER_ELEMENT":
+            return "Filtar";
+          case "CFG_HEAT_EXCHANGER_ELEMENT":
+            return "Izmjenjivač topline";
+          default:
+            throw new Error(`Unknown element type: ${elementType}`);
+        }
+      }
+
+      console.log(getLabel("CFG_FAN_ELEMENT"));
+      console.log(getLabel("CFG_FILTER_ELEMENT"));
+      console.log(getLabel("CFG_DAMPER_ELEMENT"));  // nepoznat tip
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_if_else.asp" target="_blank"
+              rel="noopener">W3Schools — JS if else</a> · <a href="https://www.w3schools.com/js/js_switch.asp"
+              target="_blank" rel="noopener">JS Switch</a></p>
+        </article>
+
+        <article class="topic" id="temelji-petlje">
+          <h3><span class="tnum">2.4</span>Petlje: <code>for...of</code>, <code>forEach</code> i klasični
+            <code>for</code></h3>
+          <p>Za prolazak kroz niz najčešće se koristi <code>for...of</code> — daje ti izravno svaki element, bez
+            indeksa. <code>forEach</code> radi slično, ali kao metoda niza s callback funkcijom. Klasični
+            <code>for</code> koristi kad ti treba indeks.</p>
+          <div class="play" data-play data-file="petlje.js">
+            <script type="text/plain">
+      const connections = [
+        { A_CONNECTION_ID: "C1", from: "E1", to: "E2" },
+        { A_CONNECTION_ID: "C2", from: "E2", to: "E3" },
+      ];
+
+      // for...of — preporučeno za većinu slučajeva
+      for (const connection of connections) {
+        console.log(`${connection.from} → ${connection.to}`);
+      }
+
+      // forEach — callback dobiva element i indeks
+      connections.forEach((connection, index) => {
+        console.log(index, connection.A_CONNECTION_ID);
+      });
+
+      // klasični for — kad trebaš indeks ili korak
+      for (let i = 0; i < connections.length; i++) {
+        if (i === 1) break;   // break/continue rade u for i for...of, ali NE u forEach
+        console.log("prvi:", connections[i].A_CONNECTION_ID);
+      }
+    </script>
+          </div>
+          <div class="note"><strong>Razlika koju treba zapamtiti</strong>
+            <p>Iz <code>forEach</code> petlje ne možeš izaći s <code>break</code>. Ako trebaš ranije prekinuti, koristi
+              <code>for...of</code> ili metode <code>find</code> / <code>some</code> (poglavlje 03).</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_loop_forof.asp" target="_blank"
+              rel="noopener">W3Schools — JS For Of</a> · <a href="https://www.w3schools.com/js/js_loop_for.asp"
+              target="_blank" rel="noopener">JS For Loop</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_foreach.asp" target="_blank" rel="noopener">Array
+              forEach()</a></p>
+        </article>
+
+        <article class="topic" id="temelji-greske">
+          <h3><span class="tnum">2.5</span>Rukovanje greškama: <code>throw</code> i <code>try...catch</code></h3>
+          <p>Kad funkcija naiđe na stanje koje ne zna obraditi, treba <strong>baciti grešku</strong> s jasnom porukom:
+            <code>throw new Error("...")</code>. Pozivatelj grešku može uhvatiti s <code>try...catch</code>. Dobra
+            poruka sadrži naziv problema i vrijednost koja ga je izazvala.</p>
+          <div class="play" data-play data-file="greske.js">
+            <script type="text/plain">
+      const elementMap = { E1: { type: "CFG_FAN_ELEMENT" } };
+
+      function getElement(id) {
+        const element = elementMap[id];
+        if (!element) {
+          throw new Error(`getElement: element s id "${id}" ne postoji`);
+        }
+        return element;
+      }
+
+      try {
+        console.log(getElement("E1"));
+        console.log(getElement("E99"));
+        console.log("ovo se neće izvršiti");
+      } catch (err) {
+        console.log("Uhvaćena greška:", err.message);
+      } finally {
+        console.log("finally se izvršava uvijek");
+      }
+    </script>
+          </div>
+          <div class="note warn"><strong>Ne skrivaj greške</strong>
+            <p>Prazan <code>catch {}</code> koji „proguta” grešku samo odgađa problem. Bolje je provjeriti podatke
+              ranije i baciti grešku s jasnom porukom na mjestu gdje problem nastaje.</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_errors.asp" target="_blank"
+              rel="noopener">W3Schools — JS Errors</a> · <a href="https://www.w3schools.com/jsref/jsref_try_catch.asp"
+              target="_blank" rel="noopener">try/catch/finally</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_obj_error.asp" target="_blank" rel="noopener">Error
+              Reference</a></p>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Temelji jezika</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="c">
+            <p class="quiz-q">Što se dogodi kad se ovaj kod izvrši?</p>
+            <pre><code>const items = [1, 2];
+items.push(3);
+console.log(items.length);</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button">TypeError — <code>items</code> je const</button>
+              <button class="quiz-opt" data-opt="b" type="button">Ispisuje <code>2</code></button>
+              <button class="quiz-opt" data-opt="c" type="button">Ispisuje <code>3</code></button>
+            </div>
+            <p class="quiz-fb"><code>const</code> zabranjuje novu dodjelu (<code>items = ...</code>), ali sadržaj niza
+              smiješ mijenjati.</p>
+          </div>
+          <div class="quiz" data-answer="a">
+            <p class="quiz-q">Koja petlja omogućuje ranije izlaženje s <code>break</code>?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>for (const x of list)</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>list.forEach((x) =&gt; ...)</code></button>
+              <button class="quiz-opt" data-opt="c" type="button">Obje</button>
+            </div>
+            <p class="quiz-fb"><code>forEach</code> uvijek prolazi kroz sve elemente; <code>break</code> unutar
+              callbacka je sintaksna greška.</p>
+          </div>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Što vraća ova funkcija?</p>
+            <pre><code>const getId = (e) => { e.A_ELEMENT_ID };
+console.log(getId({ A_ELEMENT_ID: "E1" }));</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>"E1"</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>undefined</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>{ A_ELEMENT_ID: "E1" }</code></button>
+            </div>
+            <p class="quiz-fb">S vitičastim zagradama arrow funkcija treba eksplicitni <code>return</code>. Ispravno:
+              <code>(e) =&gt; e.A_ELEMENT_ID</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 03 NIZOVI ================= -->
+      <section class="chapter" id="nizovi" aria-labelledby="nizovi-h">
+        <div class="ch-head">
+          <span class="ch-num">03</span>
+          <h2 id="nizovi-h">Nizovi i tipične metode <span class="ch-badge">obavezno</span></h2>
+          <p class="ch-intro">Nizovi (arrays) se u projektu intenzivno koriste za transformaciju podataka. Metode
+            <code>map</code>, <code>filter</code> i <code>reduce</code> zamjenjuju većinu ručno pisanih petlji.</p>
+        </div>
+
+        <article class="topic" id="nizovi-osnove">
+          <h3><span class="tnum">3.1</span>Rad s nizovima</h3>
+          <p>Niz je uređena lista vrijednosti. Indeksi počinju od <code>0</code>, a <code>length</code> daje broj
+            elemenata. Niz može sadržavati bilo koje vrijednosti, najčešće objekte.</p>
+          <div class="play" data-play data-file="nizovi.js">
+            <script type="text/plain">
+      const ids = ["E1", "E2", "E3"];
+
+      console.log(ids[0]);              // prvi element
+      console.log(ids[ids.length - 1]); // zadnji element
+      console.log(ids.length);
+
+      ids.push("E4");                   // dodaj na kraj
+      console.log(ids);
+      console.log(ids.includes("E2"));  // sadrži li vrijednost?
+      console.log(ids.indexOf("E3"));   // na kojem je indeksu?
+    </script>
+          </div>
+          <p>U ostatku poglavlja koristimo isti niz elemenata klima-komore:</p>
+          <div class="code" data-static data-file="elements.js">
+            <script type="text/plain">
+      const elements = [
+        { A_ELEMENT_ID: "E1", type: "CFG_FILTER_ELEMENT",         A_LENGTH: 300,  isTetravalent: false },
+        { A_ELEMENT_ID: "E2", type: "CFG_FAN_ELEMENT",            A_LENGTH: 900,  isTetravalent: false },
+        { A_ELEMENT_ID: "E3", type: "CFG_HEAT_EXCHANGER_ELEMENT", A_LENGTH: 1200, isTetravalent: true  },
+        { A_ELEMENT_ID: "E4", type: "CFG_SILENCER_ELEMENT",       A_LENGTH: 600,  isTetravalent: false },
+      ];
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_arrays.asp" target="_blank"
+              rel="noopener">W3Schools — JS Arrays</a> · <a href="https://www.w3schools.com/js/js_array_methods.asp"
+              target="_blank" rel="noopener">JS Array Methods</a></p>
+        </article>
+
+        <article class="topic" id="nizovi-callback">
+          <h3><span class="tnum">3.2</span>Callback funkcije — ključ za razumijevanje metoda</h3>
+          <p>Metode poput <code>map</code> i <code>filter</code> primaju <strong>funkciju kao argument</strong>
+            (callback). Niz tu funkciju poziva za svaki element i predaje joj trenutni element (i opcionalno indeks). Ti
+            samo opisuješ što napraviti s jednim elementom.</p>
+          <div class="flow" aria-label="Kako radi map">
+            <div class="flow-box"><code>[e1, e2, e3]</code><small>ulazni niz</small></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box"><code>(element) =&gt; element.A_LENGTH</code><small>callback za svaki element</small>
+            </div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box"><code>[300, 900, 1200]</code><small>novi niz</small></div>
+          </div>
+          <p>Pregled metoda koje se najčešće koriste u projektu (klik vodi na W3Schools referencu):</p>
+          <div class="methods">
+            <a class="method" href="https://www.w3schools.com/jsref/jsref_map.asp" target="_blank" rel="noopener"><span
+                class="m">map</span>
+              <p>Pretvara svaki element u nešto drugo.</p><span class="ret">vraća: <b>novi niz, ista duljina</b></span>
+            </a>
+            <a class="method" href="https://www.w3schools.com/jsref/jsref_filter.asp" target="_blank"
+              rel="noopener"><span class="m">filter</span>
+              <p>Zadržava samo elemente koji zadovoljavaju uvjet.</p><span class="ret">vraća: <b>novi niz, ≤
+                  duljina</b></span>
+            </a>
+            <a class="method" href="https://www.w3schools.com/jsref/jsref_reduce.asp" target="_blank"
+              rel="noopener"><span class="m">reduce</span>
+              <p>Svodi niz na jednu vrijednost: zbroj, maksimum, string.</p><span class="ret">vraća: <b>jednu
+                  vrijednost</b></span>
+            </a>
+            <a class="method" href="https://www.w3schools.com/jsref/jsref_find.asp" target="_blank" rel="noopener"><span
+                class="m">find</span>
+              <p>Prvi element koji zadovoljava uvjet.</p><span class="ret">vraća: <b>element ili undefined</b></span>
+            </a>
+            <a class="method" href="https://www.w3schools.com/jsref/jsref_some.asp" target="_blank" rel="noopener"><span
+                class="m">some</span>
+              <p>Zadovoljava li barem jedan element uvjet.</p><span class="ret">vraća: <b>true / false</b></span>
+            </a>
+            <a class="method" href="https://www.w3schools.com/jsref/jsref_foreach.asp" target="_blank"
+              rel="noopener"><span class="m">forEach</span>
+              <p>Radi nešto za svaki element (nuspojava).</p><span class="ret">vraća: <b>undefined</b></span>
+            </a>
+            <a class="method" href="https://www.w3schools.com/jsref/jsref_join.asp" target="_blank" rel="noopener"><span
+                class="m">join</span>
+              <p>Spaja elemente u jedan string.</p><span class="ret">vraća: <b>string</b></span>
+            </a>
+          </div>
+          <p>Važno: <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>find</code>, <code>some</code> i
+            <code>join</code> <strong>ne mijenjaju originalni niz</strong> — vraćaju novu vrijednost.</p>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_array_iteration.asp" target="_blank"
+              rel="noopener">W3Schools — JS Array Iteration</a></p>
+        </article>
+
+        <article class="topic" id="nizovi-map">
+          <h3><span class="tnum">3.3</span><code>map</code>, <code>filter</code> i <code>reduce</code></h3>
+          <p><strong>map</strong> — pretvori listu u drugu listu. Rezultat uvijek ima jednako elemenata kao ulaz.</p>
+          <div class="play" data-play data-file="map.js">
+            <script type="text/plain">
+      const elements = [
+        { A_ELEMENT_ID: "E1", type: "CFG_FILTER_ELEMENT", A_LENGTH: 300 },
+        { A_ELEMENT_ID: "E2", type: "CFG_FAN_ELEMENT", A_LENGTH: 900 },
+        { A_ELEMENT_ID: "E3", type: "CFG_HEAT_EXCHANGER_ELEMENT", A_LENGTH: 1200 },
+      ];
+
+      const ids = elements.map((element) => element.A_ELEMENT_ID);
+      console.log(ids);
+
+      // map može vratiti i nove objekte
+      const lengthsInMeters = elements.map((element) => ({
+        id: element.A_ELEMENT_ID,
+        meters: element.A_LENGTH / 1000,
+      }));
+      console.log(lengthsInMeters);
+    </script>
+          </div>
+
+          <p><strong>filter</strong> — zadrži samo elemente za koje callback vrati <code>true</code>.</p>
+          <div class="play" data-play data-file="filter.js">
+            <script type="text/plain">
+      const nodes = [
+        { id: "N1", isTerminal: true },
+        { id: "N2", isTerminal: false },
+        { id: "N3", isTerminal: true },
+      ];
+
+      const terminals = nodes.filter((node) => node.isTerminal);
+      console.log(terminals);
+
+      const longElements = [300, 900, 1200, 600].filter((len) => len >= 800);
+      console.log(longElements);
+    </script>
+          </div>
+
+          <p><strong>reduce</strong> — prolazi kroz niz i „nakuplja” rezultat. Callback prima
+            <strong>akumulator</strong> (dosadašnji rezultat) i trenutni element. Drugi argument je početna vrijednost —
+            uvijek je navedi.</p>
+          <div class="play" data-play data-file="reduce.js">
+            <script type="text/plain">
+      const elements = [
+        { A_ELEMENT_ID: "E1", A_LENGTH: 300 },
+        { A_ELEMENT_ID: "E2", A_LENGTH: 900 },
+        { A_ELEMENT_ID: "E3", A_LENGTH: 1200 },
+      ];
+
+      // zbroj
+      const totalLength = elements.reduce((sum, element) => sum + element.A_LENGTH, 0);
+      console.log("Ukupna duljina:", totalLength);
+
+      // maksimum
+      const maxLength = elements.reduce((max, e) => Math.max(max, e.A_LENGTH), 0);
+      console.log("Najdulji element:", maxLength);
+
+      // slaganje stringa
+      const summary = elements.reduce((text, e) => text + `[${e.A_ELEMENT_ID}]`, "");
+      console.log(summary);
+    </script>
+          </div>
+          <div class="note tip"><strong>Kako čitati reduce</strong>
+            <p>Za zbroj gornjih elemenata: početno <code>sum = 0</code> → <code>0 + 300 = 300</code> →
+              <code>300 + 900 = 1200</code> → <code>1200 + 1200 = 2400</code>. Dodaj
+              <code>console.log(sum, element)</code> u callback i pokreni da vidiš svaki korak.</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/jsref/jsref_map.asp" target="_blank"
+              rel="noopener">W3Schools — Array map()</a> · <a href="https://www.w3schools.com/jsref/jsref_filter.asp"
+              target="_blank" rel="noopener">Array filter()</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_reduce.asp" target="_blank" rel="noopener">Array reduce()</a>
+          </p>
+        </article>
+
+        <article class="topic" id="nizovi-find">
+          <h3><span class="tnum">3.4</span><code>find</code>, <code>some</code>, <code>forEach</code> i
+            <code>join</code></h3>
+          <div class="play" data-play data-file="find-some.js">
+            <script type="text/plain">
+      const elements = [
+        { A_ELEMENT_ID: "E1", type: "CFG_FILTER_ELEMENT", isTetravalent: false },
+        { A_ELEMENT_ID: "E2", type: "CFG_FAN_ELEMENT", isTetravalent: false },
+        { A_ELEMENT_ID: "E3", type: "CFG_HEAT_EXCHANGER_ELEMENT", isTetravalent: true },
+      ];
+
+      // find — prvi element koji odgovara (ili undefined)
+      const fan = elements.find((element) => element.type === "CFG_FAN_ELEMENT");
+      console.log("fan:", fan);
+      const damper = elements.find((e) => e.type === "CFG_DAMPER_ELEMENT");
+      console.log("damper:", damper);
+
+      // some — postoji li barem jedan?  (every — vrijede li svi?)
+      const hasHeatExchanger = elements.some((element) => element.isTetravalent);
+      console.log("ima izmjenjivač:", hasHeatExchanger);
+      console.log("svi imaju id:", elements.every((e) => e.A_ELEMENT_ID));
+
+      // forEach — nuspojave, npr. punjenje mape
+      const elementMap = new Map();
+      elements.forEach((element) => elementMap.set(element.A_ELEMENT_ID, element));
+      console.log("u mapi:", elementMap.size);
+
+      // join — čitljiv ispis
+      const missingIds = ["E7", "E9", "E12"];
+      const message = missingIds.join(", ");
+      console.log(`Nedostaju elementi: ${message}`);
+    </script>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Trebaš…</th>
+                  <th>Koristi</th>
+                  <th>Ne</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>jedan element</td>
+                  <td><code>find</code></td>
+                  <td><code>filter(...)[0]</code> — nepotrebno prolazi cijeli niz</td>
+                </tr>
+                <tr>
+                  <td>da/ne odgovor</td>
+                  <td><code>some</code> / <code>every</code></td>
+                  <td><code>filter(...).length &gt; 0</code></td>
+                </tr>
+                <tr>
+                  <td>novi niz iz starog</td>
+                  <td><code>map</code></td>
+                  <td><code>forEach</code> + <code>push</code></td>
+                </tr>
+                <tr>
+                  <td>samo nuspojavu</td>
+                  <td><code>forEach</code> ili <code>for...of</code></td>
+                  <td><code>map</code> čiji rezultat ignoriraš</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/jsref/jsref_find.asp" target="_blank"
+              rel="noopener">W3Schools — Array find()</a> · <a href="https://www.w3schools.com/jsref/jsref_some.asp"
+              target="_blank" rel="noopener">Array some()</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_foreach.asp" target="_blank" rel="noopener">Array
+              forEach()</a> · <a href="https://www.w3schools.com/jsref/jsref_join.asp" target="_blank"
+              rel="noopener">Array join()</a> · <a href="https://www.w3schools.com/js/js_array_search.asp"
+              target="_blank" rel="noopener">JS Array Search</a></p>
+        </article>
+
+        <article class="topic" id="nizovi-lanac">
+          <h3><span class="tnum">3.5</span>Ulančavanje metoda</h3>
+          <p>Budući da <code>map</code> i <code>filter</code> vraćaju nove nizove, metode se mogu nizati jedna za
+            drugom. Čitaj ih odozgo prema dolje kao korake obrade.</p>
+          <div class="play" data-play data-file="lanac.js">
+            <script type="text/plain">
+      const elements = [
+        { A_ELEMENT_ID: "E1", type: "CFG_FILTER_ELEMENT", A_LENGTH: 300 },
+        { A_ELEMENT_ID: "E2", type: "CFG_FAN_ELEMENT", A_LENGTH: 900 },
+        { A_ELEMENT_ID: "E3", type: "CFG_HEAT_EXCHANGER_ELEMENT", A_LENGTH: 1200 },
+        { A_ELEMENT_ID: "E4", type: "CFG_SILENCER_ELEMENT", A_LENGTH: 600 },
+      ];
+
+      const report = elements
+        .filter((e) => e.A_LENGTH >= 600)                // 1. samo dulji od 600 mm
+        .map((e) => `${e.A_ELEMENT_ID} (${e.A_LENGTH})`) // 2. pretvori u tekst
+        .join(" | ");                                    // 3. spoji
+
+      console.log(report);
+
+      // Zadatak: izračunaj ukupnu duljinu elemenata koji NISU filtri
+      // (filter + reduce). Napiši kod ispod i pokreni.
+    </script>
+          </div>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Nizovi</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Što ispisuje kod?</p>
+            <pre><code>const r = [1, 2, 3, 4].filter((n) => n % 2 === 0).map((n) => n * 10);
+console.log(r);</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>[10, 30]</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>[20, 40]</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>[10, 20, 30, 40]</code></button>
+            </div>
+            <p class="quiz-fb"><code>filter</code> zadržava parne brojeve <code>[2, 4]</code>, a <code>map</code> ih
+              množi s 10.</p>
+          </div>
+          <div class="quiz" data-answer="c">
+            <p class="quiz-q">Što vraća <code>find</code> ako nijedan element ne zadovoljava uvjet?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>[]</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>-1</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>undefined</code></button>
+            </div>
+            <p class="quiz-fb">Prazan niz vraća <code>filter</code>, a <code>-1</code> vraća <code>findIndex</code> /
+              <code>indexOf</code>.</p>
+          </div>
+          <div class="quiz" data-answer="a">
+            <p class="quiz-q">Koja je vrijednost <code>total</code>?</p>
+            <pre><code>const total = [5, 10, 15].reduce((acc, n) => acc + n, 100);</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>130</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>30</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>115</code></button>
+            </div>
+            <p class="quiz-fb">Početna vrijednost akumulatora je 100, pa je rezultat 100 + 5 + 10 + 15.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04 OBJEKTI ================= -->
+      <section class="chapter" id="objekti" aria-labelledby="objekti-h">
+        <div class="ch-head">
+          <span class="ch-num">04</span>
+          <h2 id="objekti-h">Objekti i pristup svojstvima <span class="ch-badge">obavezno</span></h2>
+          <p class="ch-intro">Rad s objektima središnji je dio slaganja konfiguracijskih i render podataka. Ovdje su
+            sintaksa i operatori koje ćeš viđati u gotovo svakoj datoteci.</p>
+        </div>
+
+        <article class="topic" id="objekti-literali">
+          <h3><span class="tnum">4.1</span>Objektni literali i ugniježđeni objekti</h3>
+          <p>Objekt je skup parova <strong>ključ: vrijednost</strong> (svojstava). Vrijednost može biti bilo što — broj,
+            string, niz, funkcija ili drugi objekt. Kad je ime varijable jednako imenu ključa, možeš koristiti skraćeni
+            zapis.</p>
+          <div class="play" data-play data-file="objekti.js">
+            <script type="text/plain">
+      const cfg = {
+        unitId: "A_100",
+        dimensions: { width: 1000, height: 900 },  // ugniježđeni objekt
+        elements: ["E1", "E2"],
+      };
+
+      console.log(cfg.dimensions.width);
+      cfg.dimensions.depth = 2400;    // dodavanje novog svojstva
+      delete cfg.unitId;              // brisanje svojstva
+      console.log(cfg);
+
+      // skraćeni zapis svojstva
+      const width = 1000, height = 900;
+      const size = { width, height };  // isto kao { width: width, height: height }
+      console.log(size);
+
+      // ključevi i parovi
+      console.log(Object.keys(size));
+      console.log(Object.entries(size));
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_objects.asp" target="_blank"
+              rel="noopener">W3Schools — JS Objects</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_object_keys.asp" target="_blank"
+              rel="noopener">Object.keys()</a> · <a href="https://www.w3schools.com/jsref/jsref_object_entries.asp"
+              target="_blank" rel="noopener">Object.entries()</a></p>
+        </article>
+
+        <article class="topic" id="objekti-pristup">
+          <h3><span class="tnum">4.2</span>Pristup točkom i uglatim zagradama</h3>
+          <p><strong>Točka</strong> (<code>element.A_WIDTH</code>) se koristi kad ime svojstva znaš unaprijed.
+            <strong>Uglate zagrade</strong> (<code>element[attributeName]</code>) kad je ime u varijabli ili se računa
+            tijekom izvođenja.</p>
+          <div class="play" data-play data-file="pristup.js">
+            <script type="text/plain">
+      const element = { A_WIDTH: 1000, A_HEIGHT: 900, A_LENGTH: 1200 };
+
+      console.log(element.A_WIDTH);         // točka
+
+      const attributeName = "A_HEIGHT";
+      console.log(element[attributeName]);  // zagrade s varijablom
+
+      // dinamički prolaz kroz više atributa
+      for (const attr of ["A_WIDTH", "A_HEIGHT", "A_LENGTH"]) {
+        console.log(attr, "=", element[attr]);
+      }
+
+      // svojstvo koje ne postoji daje undefined (ne grešku)
+      console.log(element.A_DEPTH);
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_object_properties.asp" target="_blank"
+              rel="noopener">W3Schools — JS Object Properties</a></p>
+        </article>
+
+        <article class="topic" id="objekti-optional">
+          <h3><span class="tnum">4.3</span>Optional chaining <code>?.</code> i nullish fallback <code>??</code></h3>
+          <p>Čitanje svojstva od <code>undefined</code> ili <code>null</code> baca <code>TypeError</code>. Operator
+            <code>?.</code> u tom slučaju umjesto greške vraća <code>undefined</code>. Operator <code>??</code> daje
+            zamjensku vrijednost kad je lijeva strana <code>null</code> ili <code>undefined</code> („nullish”).</p>
+          <div class="play" data-play data-file="optional.js">
+            <script type="text/plain">
+      const element = { A_SUPPLY_INLET: { side: "left" } };
+      const missing = undefined;
+
+      console.log(element?.A_SUPPLY_INLET?.side);   // "left"
+      console.log(missing?.A_SUPPLY_INLET);         // undefined, bez greške
+      console.log(element.A_EXHAUST?.side);         // undefined
+
+      // ?? — zamjenska vrijednost
+      const text = element.text ?? " ";
+      console.log(`[${text}]`);
+
+      // ?. radi i za pozive metoda
+      const helper = {};
+      console.log(helper.format?.("x"));            // undefined umjesto greške
+
+      // Bez ?. — TypeError
+      console.log(missing.A_SUPPLY_INLET);
+    </script>
+          </div>
+          <p><code>??</code> se razlikuje od starijeg <code>||</code>: <code>||</code> zamjenjuje sve „falsy”
+            vrijednosti, uključujući <code>0</code> i <code>""</code>, što je često pogrešno za brojeve i tekst.</p>
+          <div class="play" data-play data-file="nullish-vs-or.js">
+            <script type="text/plain">
+      const settings = { offset: 0, label: "", count: null };
+
+      console.log(settings.offset || 10);   // 10  — 0 je zamijenjena (bug!)
+      console.log(settings.offset ?? 10);   // 0   — 0 je valjana vrijednost
+
+      console.log(settings.label || "bez naziva");  // "bez naziva"
+      console.log(settings.label ?? "bez naziva");  // ""
+
+      console.log(settings.count ?? 1);     // 1 — null je zamijenjen
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/jsref/jsref_oper_optional.asp" target="_blank"
+              rel="noopener">W3Schools — Optional Chaining Operator</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_oper_nullish.asp" target="_blank" rel="noopener">Nullish
+              Coalescing Operator</a> · <a href="https://www.w3schools.com/js/js_2020.asp" target="_blank"
+              rel="noopener">JavaScript 2020</a></p>
+        </article>
+
+        <article class="topic" id="objekti-bool">
+          <h3><span class="tnum">4.4</span>Pretvorba u boolean <code>!!</code> — truthy i falsy</h3>
+          <p>U uvjetima JavaScript svaku vrijednost tretira kao istinitu (truthy) ili lažnu (falsy). Dvostruka negacija
+            <code>!!value</code> pretvara vrijednost u pravi <code>true</code> / <code>false</code> — korisno kad želiš
+            spremiti zastavicu.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Falsy (sve ostalo je truthy)</th>
+                  <th>Pazi — ovo je truthy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>false</code>, <code>0</code>, <code>-0</code>, <code>""</code>, <code>null</code>,
+                    <code>undefined</code>, <code>NaN</code></td>
+                  <td><code>"0"</code>, <code>"false"</code>, <code>[]</code>, <code>{}</code>, <code>-1</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="play" data-play data-file="boolean.js">
+            <script type="text/plain">
+      // u projektu: const dimEnabled = !!PCL.GetSelectedValue("A_DIM");
+      const getSelectedValue = (key) => ({ A_DIM: "1", A_LABELS: "" })[key];
+
+      const dimEnabled = !!getSelectedValue("A_DIM");
+      const labelsEnabled = !!getSelectedValue("A_LABELS");
+      const unknown = !!getSelectedValue("A_NOT_THERE");
+
+      console.log(dimEnabled, labelsEnabled, unknown);
+
+      console.log(!!0, !!"", !!null, !!NaN);      // sve false
+      console.log(!!"0", !![], !!{}, !!-1);       // sve true
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_booleans.asp" target="_blank"
+              rel="noopener">W3Schools — JS Booleans</a></p>
+        </article>
+
+        <article class="topic" id="objekti-spread">
+          <h3><span class="tnum">4.5</span>Spread <code>...</code> za slaganje objekata i uvjetna svojstva</h3>
+          <p>Operator <code>...</code> „raspakira” svojstva jednog objekta u drugi. Tako se iz zajedničke osnove slažu
+            novi objekti, bez mijenjanja originala. Ako se ključ ponavlja, <strong>pobjeđuje onaj zapisan
+              kasnije</strong>.</p>
+          <div class="play" data-play data-file="spread.js">
+            <script type="text/plain">
+      const commonInfo = { unitId: "A_100", color: "grey", detail: "low" };
+      const element = { A_LENGTH: 1200 };
+
+      const renderInfo = { ...commonInfo, length: element.A_LENGTH };
+      console.log(renderInfo);
+
+      // kasniji ključ prepisuje raniji
+      const highDetail = { ...commonInfo, detail: "high" };
+      console.log(highDetail.detail, "| original:", commonInfo.detail);
+
+      // spread radi i s nizovima
+      const a = [1, 2];
+      const b = [...a, 3, 4];
+      console.log(b);
+    </script>
+          </div>
+          <p><strong>Uvjetna svojstva.</strong> Izraz <code>...(uvjet &amp;&amp; { kljuc })</code> dodaje svojstvo samo
+            ako je uvjet ispunjen. Kad uvjet nije ispunjen, spread dobije <code>false</code>, a spread od
+            <code>false</code> ne dodaje ništa.</p>
+          <div class="play" data-play data-file="uvjetni-spread.js">
+            <script type="text/plain">
+      const base = { type: "CFG_FAN_ELEMENT" };
+
+      function buildPayload(number) {
+        return { ...base, ...(number !== undefined && { number }) };
+      }
+
+      console.log(buildPayload(7));          // ima number
+      console.log(buildPayload(undefined));  // nema ključa number
+      console.log(buildPayload(0));          // 0 je valjan — ima number
+
+      // spread daje PLITKU kopiju: ugniježđeni objekti su zajednički
+      const cfg = { dimensions: { width: 1000 } };
+      const copy = { ...cfg };
+      copy.dimensions.width = 1;
+      console.log(cfg.dimensions.width);     // 1 — promijenjen i original!
+    </script>
+          </div>
+          <div class="note warn"><strong>Plitka kopija</strong>
+            <p>Spread kopira samo prvu razinu. Ako trebaš promijeniti ugniježđeni objekt, raspakiraj i njega:
+              <code>{ ...cfg, dimensions: { ...cfg.dimensions, width: 1 } }</code>.</p>
+          </div>
+          <p>Srodna sintaksa je <strong>destrukturiranje</strong> — izvlačenje svojstava u varijable:
+            <code>const { A_WIDTH, A_HEIGHT } = element;</code></p>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/jsref/jsref_oper_spread.asp" target="_blank"
+              rel="noopener">W3Schools — Spread Operator</a> · <a href="https://www.w3schools.com/js/js_es6.asp"
+              target="_blank" rel="noopener">JavaScript ES6</a> · <a
+              href="https://www.w3schools.com/js/js_destructuring.asp" target="_blank" rel="noopener">JS
+              Destructuring</a></p>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Objekti</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="a">
+            <p class="quiz-q">Koja je vrijednost <code>gap</code>?</p>
+            <pre><code>const opts = { gap: 0 };
+const gap = opts.gap ?? 20;</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>0</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>20</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>undefined</code></button>
+            </div>
+            <p class="quiz-fb"><code>??</code> zamjenjuje samo <code>null</code> i <code>undefined</code>. S
+              <code>||</code> bi rezultat bio 20.</p>
+          </div>
+          <div class="quiz" data-answer="c">
+            <p class="quiz-q">Što je rezultat?</p>
+            <pre><code>const r = { ...{ a: 1, b: 2 }, b: 3, ...(false && { c: 4 }) };</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>{ a: 1, b: 2, c: 4 }</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>{ a: 1, b: 2 }</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>{ a: 1, b: 3 }</code></button>
+            </div>
+            <p class="quiz-fb">Kasniji <code>b: 3</code> prepisuje <code>b: 2</code>, a spread od <code>false</code> ne
+              dodaje ništa.</p>
+          </div>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Kako pročitati svojstvo čije je ime spremljeno u varijabli <code>key</code>?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>element.key</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>element[key]</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>element["key"]</code></button>
+            </div>
+            <p class="quiz-fb"><code>element.key</code> i <code>element["key"]</code> traže svojstvo doslovno nazvano
+              „key”.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 05 MAP I SET ================= -->
+      <section class="chapter" id="mapset" aria-labelledby="mapset-h">
+        <div class="ch-head">
+          <span class="ch-num">05</span>
+          <h2 id="mapset-h">Map i Set</h2>
+          <p class="ch-intro">Logika nalik grafu (povezani elementi) često koristi <code>Map</code> i <code>Set</code>:
+            za brze tablice pretraživanja, osiguravanje jedinstvenosti i obilazak povezanih elemenata.</p>
+        </div>
+
+        <article class="topic" id="mapset-map">
+          <h3><span class="tnum">5.1</span><code>Map</code> — tablica ključ → vrijednost</h3>
+          <p><code>Map</code> sprema parove ključ-vrijednost, pamti redoslijed umetanja i ključ može biti bilo koja
+            vrijednost (i objekt). Ima jasne metode umjesto pristupa svojstvima.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metoda / svojstvo</th>
+                  <th>Što radi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>new Map()</code></td>
+                  <td>stvara praznu mapu (ili iz niza parova <code>[[k, v], ...]</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>set(k, v)</code></td>
+                  <td>dodaje ili mijenja vrijednost za ključ</td>
+                </tr>
+                <tr>
+                  <td><code>get(k)</code></td>
+                  <td>vraća vrijednost ili <code>undefined</code></td>
+                </tr>
+                <tr>
+                  <td><code>has(k)</code></td>
+                  <td>postoji li ključ</td>
+                </tr>
+                <tr>
+                  <td><code>delete(k)</code>, <code>size</code></td>
+                  <td>briše ključ / broj parova</td>
+                </tr>
+                <tr>
+                  <td><code>forEach</code>, <code>values()</code>, <code>keys()</code>, <code>entries()</code></td>
+                  <td>prolazak kroz mapu</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="play" data-play data-file="map-struktura.js">
+            <script type="text/plain">
+      const elements = [
+        { A_ELEMENT_ID: "E1", type: "CFG_FILTER_ELEMENT" },
+        { A_ELEMENT_ID: "E2", type: "CFG_FAN_ELEMENT" },
+        { A_ELEMENT_ID: "E3", type: "CFG_HEAT_EXCHANGER_ELEMENT" },
+      ];
+
+      // tablica za brzo pretraživanje po id-u
+      const elementByIdMap = new Map();
+      for (const element of elements) {
+        elementByIdMap.set(element.A_ELEMENT_ID, element);
+      }
+
+      console.log(elementByIdMap.get("E2"));
+      console.log(elementByIdMap.has("E9"), elementByIdMap.size);
+
+      // sigurno dohvaćanje s jasnom greškom
+      function getElementById(id) {
+        const element = elementByIdMap.get(id);
+        if (!element) throw new Error(`Element "${id}" nije u mapi`);
+        return element;
+      }
+
+      elementByIdMap.forEach((element, id) => console.log(id, "→", element.type));
+      console.log([...elementByIdMap.values()].map((e) => e.type));
+      console.log(getElementById("E9"));
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_maps.asp" target="_blank"
+              rel="noopener">W3Schools — JS Maps</a> · <a href="https://www.w3schools.com/js/js_map_methods.asp"
+              target="_blank" rel="noopener">JS Map Methods</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_obj_map.asp" target="_blank" rel="noopener">Map Reference</a>
+          </p>
+        </article>
+
+        <article class="topic" id="mapset-set">
+          <h3><span class="tnum">5.2</span><code>Set</code> — skup jedinstvenih vrijednosti</h3>
+          <p><code>Set</code> sadrži svaku vrijednost samo jednom. Ponovno dodavanje iste vrijednosti nema efekta.
+            Najčešće se koristi za provjeru „jesam li ovo već vidio?” s metodom <code>has</code>.</p>
+          <div class="play" data-play data-file="set.js">
+            <script type="text/plain">
+      const visitedConnectionIds = new Set();
+
+      visitedConnectionIds.add("C1");
+      visitedConnectionIds.add("C2");
+      visitedConnectionIds.add("C1");          // duplikat — ignorira se
+
+      console.log(visitedConnectionIds);
+      console.log(visitedConnectionIds.size);
+      console.log(visitedConnectionIds.has("C2"), visitedConnectionIds.has("C3"));
+
+      // uklanjanje duplikata iz niza
+      const types = ["FAN", "FILTER", "FAN", "SILENCER", "FILTER"];
+      const uniqueTypes = [...new Set(types)];
+      console.log(uniqueTypes);
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_sets.asp" target="_blank"
+              rel="noopener">W3Schools — JS Sets</a> · <a href="https://www.w3schools.com/js/js_set_methods.asp"
+              target="_blank" rel="noopener">JS Set Methods</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_obj_set.asp" target="_blank" rel="noopener">Set Reference</a>
+          </p>
+        </article>
+
+        <article class="topic" id="mapset-kada">
+          <h3><span class="tnum">5.3</span>Kada Map/Set, a kada običan objekt/niz</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Situacija</th>
+                  <th>Izbor</th>
+                  <th>Zašto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Fiksna struktura podataka (element, konfiguracija)</td>
+                  <td>objekt <code>{}</code></td>
+                  <td>poznata svojstva, čitljiv pristup točkom</td>
+                </tr>
+                <tr>
+                  <td>Tablica pretraživanja po id-u, ključevi se dodaju tijekom rada</td>
+                  <td><code>Map</code></td>
+                  <td>čiste metode <code>get/set/has</code>, <code>size</code>, bilo koji tip ključa</td>
+                </tr>
+                <tr>
+                  <td>Uređena lista koju transformiraš</td>
+                  <td>niz <code>[]</code></td>
+                  <td><code>map/filter/reduce</code>, indeksi, duplikati dozvoljeni</td>
+                </tr>
+                <tr>
+                  <td>„Je li ovo već obrađeno?” tijekom obilaska</td>
+                  <td><code>Set</code></td>
+                  <td><code>has</code> je brz i za velike skupove; <code>array.includes</code> svaki put prolazi cijeli
+                    niz</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="topic" id="mapset-graf">
+          <h3><span class="tnum">5.4</span>Primjer iz prakse: obilazak povezanih elemenata</h3>
+          <p>Elementi klima-komore povezani su vezama (connections) — to je <strong>graf</strong>. Da bismo pronašli sve
+            elemente povezane s početnim, koristimo <strong>stog</strong> (niz s <code>push</code>/<code>pop</code>),
+            <code>Map</code> za brzo dohvaćanje veza i <code>Set</code> da isti element ne obradimo dvaput (inače bi
+            petlja kod kružnih veza trajala zauvijek).</p>
+          <div class="play" data-play data-file="obilazak-grafa.js">
+            <script type="text/plain">
+      const connections = [
+        { A_CONNECTION_ID: "C1", from: "E1", to: "E2" },
+        { A_CONNECTION_ID: "C2", from: "E2", to: "E3" },
+        { A_CONNECTION_ID: "C3", from: "E3", to: "E1" },  // kružna veza
+        { A_CONNECTION_ID: "C4", from: "E3", to: "E4" },
+        { A_CONNECTION_ID: "C5", from: "E8", to: "E9" },  // odvojeni dio
+      ];
+
+      // 1. Map: element id → lista susjeda (u oba smjera)
+      const neighbors = new Map();
+      for (const c of connections) {
+        if (!neighbors.has(c.from)) neighbors.set(c.from, []);
+        if (!neighbors.has(c.to)) neighbors.set(c.to, []);
+        neighbors.get(c.from).push(c.to);
+        neighbors.get(c.to).push(c.from);
+      }
+
+      // 2. Obilazak sa stogom i Set-om posjećenih
+      function collectConnected(startId) {
+        const visited = new Set();
+        const stack = [startId];
+        while (stack.length > 0) {
+          const id = stack.pop();
+          if (visited.has(id)) continue;   // već obrađen
+          visited.add(id);
+          for (const next of neighbors.get(id) ?? []) {
+            if (!visited.has(next)) stack.push(next);
+          }
+        }
+        return visited;
+      }
+
+      console.log(collectConnected("E1"));
+      console.log(collectConnected("E8"));
+    </script>
+          </div>
+          <div class="note tip"><strong>Isprobaj</strong>
+            <p>Obriši liniju <code>if (visited.has(id)) continue;</code> i dodaj <code>console.log(id)</code> na početak
+              petlje — vidjet ćeš zašto je Set nužan kod kružnih veza. (Ako se kod zaustavi, osvježi stranicu.)</p>
+          </div>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Map i Set</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Što ispisuje kod?</p>
+            <pre><code>const s = new Set(["A", "B", "A", "C", "B"]);
+console.log(s.size);</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>5</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>3</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>2</code></button>
+            </div>
+            <p class="quiz-fb">Set zadržava samo jedinstvene vrijednosti: A, B i C.</p>
+          </div>
+          <div class="quiz" data-answer="c">
+            <p class="quiz-q">Kako dohvatiti vrijednost iz <code>Map</code> objekta <code>m</code> za ključ
+              <code>"E1"</code>?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>m["E1"]</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>m.E1</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>m.get("E1")</code></button>
+            </div>
+            <p class="quiz-fb">Vrijednosti dodane sa <code>set</code> čitaju se isključivo sa <code>get</code>.
+              <code>m["E1"]</code> vraća <code>undefined</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 06 MODULI ================= -->
+      <section class="chapter" id="moduli" aria-labelledby="moduli-h">
+        <div class="ch-head">
+          <span class="ch-num">06</span>
+          <h2 id="moduli-h">Moduli i organizacija koda</h2>
+          <p class="ch-intro">Projekt je podijeljen u puno manjih datoteka, a svaka ima jednu jasnu svrhu. ES moduli
+            (<code>import</code> / <code>export</code>) povezuju te datoteke.</p>
+        </div>
+
+        <article class="topic" id="moduli-sintaksa">
+          <h3><span class="tnum">6.1</span>Sintaksa: <code>export</code> i <code>import</code></h3>
+          <p>Sve što je deklarirano u modulu je <strong>privatno</strong> dok ga ne izvezeš. <strong>Imenovani
+              export</strong> (<code>export function ...</code>) je najčešći oblik u projektu — uvozi se pod istim
+            imenom u vitičastim zagradama.</p>
+          <div class="code" data-static data-file="ahuNext_assemble3d_getSelectedValues.js">
+            <script type="text/plain">
+      // imenovani export uz deklaraciju
+      export function getSelectedValues(keys) {
+        return keys.map((key) => readValue(key));
+      }
+
+      export const DEFAULT_DETAIL_LEVEL = "medium";
+
+      // nije exportano — vidljivo samo unutar ove datoteke
+      function readValue(key) { /* ... */ }
+    </script>
+          </div>
+          <div class="code" data-static data-file="ahuNext_assemble3d.js">
+            <script type="text/plain">
+      // uvoz imenovanih exporta — imena moraju odgovarati
+      import { getSelectedValues, DEFAULT_DETAIL_LEVEL } from "./ahuNext_assemble3d_getSelectedValues";
+
+      // preimenovanje pri uvozu
+      import { getSelectedValues as readSelection } from "./ahuNext_assemble3d_getSelectedValues";
+
+      export function assemble3d() { /* ... */ }
+    </script>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Oblik</th>
+                  <th>Export</th>
+                  <th>Import</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Imenovani (named)</td>
+                  <td><code>export function f() {}</code></td>
+                  <td><code>import { f } from "./mod.js"</code></td>
+                </tr>
+                <tr>
+                  <td>Više odjednom</td>
+                  <td><code>export { a, b }</code></td>
+                  <td><code>import { a, b } from "./mod.js"</code></td>
+                </tr>
+                <tr>
+                  <td>Default (jedan po datoteci)</td>
+                  <td><code>export default function f() {}</code></td>
+                  <td><code>import bilo from "./mod.js"</code></td>
+                </tr>
+                <tr>
+                  <td>Sve kao objekt</td>
+                  <td>—</td>
+                  <td><code>import * as mod from "./mod.js"</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note"><strong>U pregledniku</strong>
+            <p>Moduli rade samo uz <code>&lt;script type="module"&gt;</code> i samo preko HTTP(s) protokola — otvaranje
+              HTML datoteke dvoklikom (<code>file://</code>) neće raditi. Za lokalni razvoj pokreni mali server, npr.
+              ekstenziju Live Server u VS Codeu. U pregledniku putanja obično završava s <code>.js</code>; alati za
+              build (bundleri) dopuštaju i izostavljanje ekstenzije, kao u primjerima iz projekta.</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_modules.asp" target="_blank"
+              rel="noopener">W3Schools — JS Modules</a></p>
+        </article>
+
+        <article class="topic" id="moduli-kompozicija">
+          <h3><span class="tnum">6.2</span>Orkestrator i pomoćni moduli</h3>
+          <p>Čest obrazac: jedna <strong>orkestratorska</strong> datoteka ne radi sav posao sama, nego uvozi više malih,
+            fokusiranih pomoćnih modula i poziva ih redom. Svaki pomoćni modul radi jednu stvar i lako se testira i
+            čita.</p>
+          <div class="tree"><span class="c">src/</span>
+            ├── ahuNext_assemble3d.js <span class="c">← orkestrator: export function assemble3d()</span>
+            ├── ahuNext_assemble3d_getSelectedValues.js <span class="c">← čita odabrane vrijednosti konfiguracije</span>
+            ├── ahuNext_assemble3d_getRenderInformation.js <span class="c">← switch po tipu elementa → render podaci</span>
+            └── ahuNext_assemble3d_validate.js <span class="c">← provjere i jasne poruke o greškama</span></div>
+          <ul>
+            <li><strong>Kad čitaš tuđi kod</strong>, kreni od orkestratora i prati <code>import</code> naredbe prema
+              pomoćnim datotekama. U VS Codeu <kbd>Ctrl</kbd>+klik (ili <kbd>F12</kbd>) na ime funkcije vodi do njene
+              definicije.</li>
+            <li><strong>Kad pišeš novi kod</strong>, funkciju koja raste preko jednog ekrana razdvoji u pomoćni modul s
+              jasnim imenom.</li>
+          </ul>
+        </article>
+
+        <article class="topic" id="moduli-isprobaj">
+          <h3><span class="tnum">6.3</span>Isprobaj: modularni projekt u pregledniku</h3>
+          <p>Ovo su stvarni ES moduli koji se izvršavaju u tvom pregledniku. Prebacuj se između datoteka, promijeni kod
+            i pokreni <code>main.js</code>. Pokušaj ukloniti <code>export</code> ispred neke funkcije ili pogrešno
+            napisati ime u <code>import</code> naredbi i pogledaj grešku.</p>
+          <div class="play" data-modules id="mod-demo" data-entry="main.js">
+            <script type="text/plain" data-name="main.js">
+        // Orkestrator: uvozi pomoćne module i slaže rezultat
+        import { getSelectedValues } from "./getSelectedValues.js";
+        import { getRenderInformation } from "./getRenderInformation.js";
+        import { formatLength } from "./utils/format.js";
+
+        const elements = [
+          { A_ELEMENT_ID: "E1", type: "CFG_FILTER_ELEMENT", A_LENGTH: 300 },
+          { A_ELEMENT_ID: "E2", type: "CFG_FAN_ELEMENT", A_LENGTH: 900 },
+        ];
+
+        export function assemble3d() {
+          const selected = getSelectedValues(["A_DIM", "A_DETAIL"]);
+          const renderList = elements.map((e) => getRenderInformation(e, selected));
+          return renderList;
+        }
+
+        const result = assemble3d();
+        result.forEach((info) => console.log(info.label, formatLength(info.length)));
+        console.log(result);
+      </script>
+            <script type="text/plain" data-name="getSelectedValues.js">
+        // Čita odabrane vrijednosti (ovdje simulirano)
+        const FAKE_SELECTION = { A_DIM: "1", A_DETAIL: "high" };
+
+        export function getSelectedValues(keys) {
+          const values = {};
+          for (const key of keys) {
+            values[key] = FAKE_SELECTION[key] ?? null;
+          }
+          return values;
+        }
+      </script>
+            <script type="text/plain" data-name="getRenderInformation.js">
+        // Jedna grana switch-a po tipu elementa
+        export function getRenderInformation(element, selected) {
+          const commonInfo = {
+            id: element.A_ELEMENT_ID,
+            length: element.A_LENGTH,
+            detail: selected.A_DETAIL ?? "low",
+            ...(!!selected.A_DIM && { showDimensions: true }),
+          };
+
+          switch (element.type) {
+            case "CFG_FAN_ELEMENT":
+              return { ...commonInfo, label: "Ventilator" };
+            case "CFG_FILTER_ELEMENT":
+              return { ...commonInfo, label: "Filtar" };
+            default:
+              throw new Error(`Unknown element type: ${element.type}`);
+          }
+        }
+      </script>
+            <script type="text/plain" data-name="utils/format.js">
+        // Mali pomoćni modul u podmapi utils/
+        export function formatLength(mm) {
+          return `${(mm / 1000).toFixed(2)} m`;
+        }
+      </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_modules.asp" target="_blank"
+              rel="noopener">W3Schools — JS Modules</a></p>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Moduli</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="a">
+            <p class="quiz-q">Datoteka <code>math.js</code> sadrži <code>export function sum(a, b) {...}</code>. Koji
+              import je ispravan?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>import { sum } from "./math.js"</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>import sum from "./math.js"</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>import "sum" from "./math.js"</code></button>
+            </div>
+            <p class="quiz-fb">Imenovani export uvozi se u vitičastim zagradama. Bez zagrada se uvozi default export,
+              kojeg ovdje nema.</p>
+          </div>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Funkcija u modulu nema <code>export</code>. Što se događa kad je drugi modul pokuša
+              uvesti?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button">Uvoz radi, ali funkcija vraća
+                <code>undefined</code></button>
+              <button class="quiz-opt" data-opt="b" type="button">Greška: modul ne pruža taj export</button>
+              <button class="quiz-opt" data-opt="c" type="button">Funkcija postaje globalna</button>
+            </div>
+            <p class="quiz-fb">Sve u modulu je privatno dok se ne izveze. Isprobaj to u primjeru 6.3.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 07 SAMOPROVJERA ================= -->
+      <section class="chapter" id="provjera" aria-labelledby="provjera-h">
+        <div class="ch-head">
+          <span class="ch-num">07</span>
+          <h2 id="provjera-h">Samoprovjera</h2>
+          <p class="ch-intro">Prema dokumentu, spreman si za rad na projektu ako većinu ovoga možeš napraviti bez
+            pomoći. Budi iskren prema sebi — oznake se ne spremaju.</p>
+        </div>
+
+        <div class="topic">
+          <div class="check-meter"><span class="count">0 / 9</span>
+            <div class="bar"><span></span></div>
+          </div>
+          <ul class="checklist">
+            <li><label><input type="checkbox"> <span>Koristim <code>const</code> i <code>let</code> ispravno i znam
+                  zašto ne koristiti <code>var</code>.</span><a class="go" href="#temelji-varijable">2.1</a></label>
+            </li>
+            <li><label><input type="checkbox"> <span>Pišem funkcije i arrow funkcije te znam kad treba
+                  <code>return</code>.</span><a class="go" href="#temelji-funkcije">2.2</a></label></li>
+            <li><label><input type="checkbox"> <span>Razumijem grananje sa <code>switch</code> sa strogo dozvoljenim
+                  vrijednostima i <code>default</code> greškom.</span><a class="go"
+                  href="#temelji-uvjeti">2.3</a></label></li>
+            <li><label><input type="checkbox"> <span>Bacam greške s jasnim porukama i znam ih uhvatiti s
+                  <code>try...catch</code>.</span><a class="go" href="#temelji-greske">2.5</a></label></li>
+            <li><label><input type="checkbox"> <span>Transformiram podatke pomoću <code>map</code>, <code>filter</code>
+                  i <code>reduce</code>.</span><a class="go" href="#nizovi-map">3.3</a></label></li>
+            <li><label><input type="checkbox"> <span>Koristim <code>?.</code>, <code>??</code> i <code>!!</code> i znam
+                  razliku između <code>??</code> i <code>||</code>.</span><a class="go"
+                  href="#objekti-optional">4.3</a></label></li>
+            <li><label><input type="checkbox"> <span>Slažem i spajam objekte spread sintaksom, uključujući uvjetna
+                  svojstva.</span><a class="go" href="#objekti-spread">4.5</a></label></li>
+            <li><label><input type="checkbox"> <span>Sigurno radim s <code>Map</code> i <code>Set</code> i znam kad ih
+                  koristiti umjesto objekta i niza.</span><a class="go" href="#mapset-kada">5.3</a></label></li>
+            <li><label><input type="checkbox"> <span>Pratim tok <code>import</code> / <code>export</code> kroz više
+                  datoteka.</span><a class="go" href="#moduli-kompozicija">6.2</a></label></li>
+          </ul>
+          <p class="check-msg" aria-live="polite"></p>
+        </div>
+
+        <footer class="footer">
+          <h2>Izvori</h2>
+          <p>Sadržaj je pripremljen prema <a href="https://www.w3schools.com/js/default.asp" target="_blank"
+              rel="noopener">W3Schools JavaScript Tutorialu</a> i dokumentu „Development Skills Overview”. 
+              <br>
+              Korištene stranice:</p>
+          <ul>
+            <li><a href="https://www.w3schools.com/js/js_intro.asp" target="_blank" rel="noopener">JS Introduction</a>
+            </li>
+            <li><a href="https://www.w3schools.com/js/js_datatypes.asp" target="_blank" rel="noopener">JS Data Types</a>
+            </li>
+            <li><a href="https://www.w3schools.com/js/js_comparisons.asp" target="_blank" rel="noopener">JS
+                Comparisons</a></li>
+            <li><a href="https://www.w3schools.com/js/js_let.asp" target="_blank" rel="noopener">JS Let</a> · <a
+                href="https://www.w3schools.com/js/js_const.asp" target="_blank" rel="noopener">JS Const</a></li>
+            <li><a href="https://www.w3schools.com/js/js_function_intro.asp" target="_blank" rel="noopener">JS
+                Functions</a> · <a href="https://www.w3schools.com/js/js_arrow_function.asp" target="_blank"
+                rel="noopener">Arrow Functions</a></li>
+            <li><a href="https://www.w3schools.com/js/js_if_else.asp" target="_blank" rel="noopener">JS if else</a> · <a
+                href="https://www.w3schools.com/js/js_switch.asp" target="_blank" rel="noopener">JS Switch</a></li>
+            <li><a href="https://www.w3schools.com/js/js_loop_forof.asp" target="_blank" rel="noopener">JS For Of</a> ·
+              <a href="https://www.w3schools.com/js/js_errors.asp" target="_blank" rel="noopener">JS Errors</a></li>
+            <li><a href="https://www.w3schools.com/js/js_arrays.asp" target="_blank" rel="noopener">JS Arrays</a> · <a
+                href="https://www.w3schools.com/js/js_array_iteration.asp" target="_blank" rel="noopener">JS Array
+                Iteration</a></li>
+            <li><a href="https://www.w3schools.com/js/js_objects.asp" target="_blank" rel="noopener">JS Objects</a> · <a
+                href="https://www.w3schools.com/js/js_object_properties.asp" target="_blank" rel="noopener">JS Object
+                Properties</a></li>
+            <li><a href="https://www.w3schools.com/jsref/jsref_oper_optional.asp" target="_blank"
+                rel="noopener">Optional Chaining</a> · <a href="https://www.w3schools.com/jsref/jsref_oper_nullish.asp"
+                target="_blank" rel="noopener">Nullish Coalescing</a></li>
+            <li><a href="https://www.w3schools.com/jsref/jsref_oper_spread.asp" target="_blank" rel="noopener">Spread
+                Operator</a> · <a href="https://www.w3schools.com/js/js_booleans.asp" target="_blank" rel="noopener">JS
+                Booleans</a></li>
+            <li><a href="https://www.w3schools.com/js/js_maps.asp" target="_blank" rel="noopener">JS Maps</a> · <a
+                href="https://www.w3schools.com/js/js_sets.asp" target="_blank" rel="noopener">JS Sets</a></li>
+            <li><a href="https://www.w3schools.com/js/js_modules.asp" target="_blank" rel="noopener">JS Modules</a></li>
+          </ul>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
