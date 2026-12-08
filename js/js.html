@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JavaScript u web razvoju — praktični vodič</title>
   <meta name="description"
-    content="Praktični vodič kroz JavaScript na hrvatskom: osnove, nizovi i metode map/filter/reduce, objekti, Map i Set te moduli. Primjeri koji se mogu urediti i pokrenuti.">
+    content="Praktični vodič kroz JavaScript na hrvatskom: osnove, nizovi i metode map/filter/reduce, objekti, Map i Set, moduli, prototip, klase i debugging. Primjeri koji se mogu urediti i pokrenuti.">
   <meta property="og:title" content="JavaScript — praktični vodič za programere">
   <meta property="og:description"
-    content="Osnove, nizovi, objekti, Map/Set i moduli uz primjere koje pokrećeš u pregledniku.">
+    content="Osnove, nizovi, objekti, Map/Set, moduli, klase i debugging uz primjere koje pokrećeš u pregledniku.">
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link
     href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=general-sans@400,500,600,700&display=swap"
@@ -92,7 +92,32 @@
               <li><a href="#moduli-isprobaj">Isprobaj module</a></li>
             </ol>
           </li>
-          <li><a href="#provjera"><span class="num">07</span>Samoprovjera</a></li>
+          <li><a href="#prototipovi"><span class="num">07</span>Prototip</a>
+            <ol class="sub">
+              <li><a href="#prototipovi-konstruktor">Konstruktorske funkcije</a></li>
+              <li><a href="#prototipovi-prototype">Prototip i lanac</a></li>
+              <li><a href="#prototipovi-nasljedivanje">Nasljeđivanje prototipom</a></li>
+            </ol>
+          </li>
+          <li><a href="#klase"><span class="num">08</span>Klase i nasljeđivanje</a>
+            <ol class="sub">
+              <li><a href="#klase-sintaksa">Sintaksa klase</a></li>
+              <li><a href="#klase-extends">extends i super</a></li>
+              <li><a href="#klase-getset">get, set i static</a></li>
+              <li><a href="#klase-dubina">Više razina</a></li>
+              <li><a href="#klase-polimorfizam">Polimorfizam</a></li>
+              <li><a href="#klase-usporedba">Usporedba i vježbe</a></li>
+            </ol>
+          </li>
+          <li><a href="#debugging"><span class="num">09</span>Debugging</a>
+            <ol class="sub">
+              <li><a href="#debugging-postupak">Postupak i poruke</a></li>
+              <li><a href="#debugging-konzola">Konzola</a></li>
+              <li><a href="#debugging-breakpoint">Breakpointi i debugger</a></li>
+              <li><a href="#debugging-vjezba">Vježba: pronađi greške</a></li>
+            </ol>
+          </li>
+          <li><a href="#provjera"><span class="num">10</span>Samoprovjera</a></li>
         </ol>
       </nav>
     </aside>
@@ -104,10 +129,11 @@
           <p class="eyebrow">// praktični vodič · primjeri se pokreću u pregledniku</p>
           <h1>JavaScript koji ćeš <mark>stvarno</mark> koristiti.</h1>
           <p class="hero-lead">Vodič za programere koji znaju logiku programiranja, ali nemaju puno iskustva s web
-            razvojem. Od osnova do nizova, objekata, Map/Set struktura i modula.</p>
+            razvojem. Od osnova do nizova, objekata, Map/Set struktura i modula, pa do prototipova, klasa i
+            debugginga.</p>
           <div class="hero-meta">
-            <span><strong>7</strong> poglavlja</span>
-            <span><strong>30+</strong> primjera za uređivanje</span>
+            <span><strong>10</strong> poglavlja</span>
+            <span><strong>40+</strong> primjera za uređivanje</span>
             <span><strong>kviz</strong> na kraju svakog poglavlja</span>
           </div>
         </div>
@@ -137,7 +163,9 @@
         <div class="topic">
           <p>Poglavlja 02–06 prate dokument <strong>„Development Skills Overview”</strong>. Zato primjeri
             koriste podatke slične onima iz projekta: elemente klima-komore (ventilator, filtar, izmjenjivač topline) sa
-            svojstvima poput <code>A_ELEMENT_ID</code>, <code>A_LENGTH</code> i <code>type</code>.</p>
+            svojstvima poput <code>A_ELEMENT_ID</code>, <code>A_LENGTH</code> i <code>type</code>. Poglavlja 07–09 su
+            dodatak: prototip, klase i debugging, s istim elementima klima-komore — ventilator postaje klasa koja
+            nasljeđuje <code>Element</code>.</p>
           <ul>
             <li><strong>Tamni blokovi koda su uređivači.</strong> Klikni u kod, promijeni ga i pritisni <strong>▶
                 Pokreni</strong> (ili <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). Rezultat se ispisuje u konzoli ispod.</li>
@@ -155,7 +183,8 @@
           </div>
           <div class="note tip"><strong>Savjet</strong>
             <p>Isti kod možeš pokrenuti i u bilo kojem pregledniku: pritisni <kbd>F12</kbd>, otvori karticu
-              <strong>Console</strong> i zalijepi kod. Tako ćeš raditi i kad budeš tražio greške u pravom projektu.</p>
+              <strong>Console</strong> i zalijepi kod. Tako ćeš raditi i kad budeš tražio greške u pravom projektu.
+            </p>
           </div>
         </div>
       </section>
@@ -173,7 +202,8 @@
           <h3><span class="tnum">1.1</span>Gdje se JavaScript izvršava</h3>
           <p>JavaScript je programski jezik weba — svaki moderni preglednik ga izvršava, a isti jezik se pomoću
             <strong>Node.js</strong> koristi i na serveru i u alatima. Za razliku od C-a ili C++-a, kod se ne kompajlira
-            unaprijed: preglednik ga učita i izvrši.</p>
+            unaprijed: preglednik ga učita i izvrši.
+          </p>
           <p>U HTML stranicu JavaScript se dodaje oznakom <code>&lt;script&gt;</code>, najčešće kao vanjska datoteka:
           </p>
           <div class="code" data-static data-file="index.html" data-lang="html">
@@ -286,8 +316,10 @@
 
         <article class="topic" id="osnove-stringovi">
           <h3><span class="tnum">1.4</span>Template stringovi</h3>
-          <p>Umjesto spajanja stringova s <code>+</code>, koristi obrnute navodnike (backtick) <code>`</code> i <code>${...}</code>
-            za umetanje vrijednosti. Čitljivije je i podržava više redaka.</p>
+          <p>Umjesto spajanja stringova s <code>+</code>, koristi obrnute navodnike (backtick) <code>`</code> i
+            <code>${...}</code>
+            za umetanje vrijednosti. Čitljivije je i podržava više redaka.
+          </p>
           <div class="play" data-play data-file="template.js">
             <script type="text/plain">
       const unitId = "A_100";
@@ -476,10 +508,12 @@
 
         <article class="topic" id="temelji-petlje">
           <h3><span class="tnum">2.4</span>Petlje: <code>for...of</code>, <code>forEach</code> i klasični
-            <code>for</code></h3>
+            <code>for</code>
+          </h3>
           <p>Za prolazak kroz niz najčešće se koristi <code>for...of</code> — daje ti izravno svaki element, bez
             indeksa. <code>forEach</code> radi slično, ali kao metoda niza s callback funkcijom. Klasični
-            <code>for</code> koristi kad ti treba indeks.</p>
+            <code>for</code> koristi kad ti treba indeks.
+          </p>
           <div class="play" data-play data-file="petlje.js">
             <script type="text/plain">
       const connections = [
@@ -506,7 +540,8 @@
           </div>
           <div class="note"><strong>Razlika koju treba zapamtiti</strong>
             <p>Iz <code>forEach</code> petlje ne možeš izaći s <code>break</code>. Ako trebaš ranije prekinuti, koristi
-              <code>for...of</code> ili metode <code>find</code> / <code>some</code> (poglavlje 03).</p>
+              <code>for...of</code> ili metode <code>find</code> / <code>some</code> (poglavlje 03).
+            </p>
           </div>
           <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_loop_forof.asp" target="_blank"
               rel="noopener">W3Schools — JS For Of</a> · <a href="https://www.w3schools.com/js/js_loop_for.asp"
@@ -519,7 +554,8 @@
           <h3><span class="tnum">2.5</span>Rukovanje greškama: <code>throw</code> i <code>try...catch</code></h3>
           <p>Kad funkcija naiđe na stanje koje ne zna obraditi, treba <strong>baciti grešku</strong> s jasnom porukom:
             <code>throw new Error("...")</code>. Pozivatelj grešku može uhvatiti s <code>try...catch</code>. Dobra
-            poruka sadrži naziv problema i vrijednost koja ga je izazvala.</p>
+            poruka sadrži naziv problema i vrijednost koja ga je izazvala.
+          </p>
           <div class="play" data-play data-file="greske.js">
             <script type="text/plain">
       const elementMap = { E1: { type: "CFG_FAN_ELEMENT" } };
@@ -590,7 +626,8 @@ console.log(getId({ A_ELEMENT_ID: "E1" }));</code></pre>
               <button class="quiz-opt" data-opt="c" type="button"><code>{ A_ELEMENT_ID: "E1" }</code></button>
             </div>
             <p class="quiz-fb">S vitičastim zagradama arrow funkcija treba eksplicitni <code>return</code>. Ispravno:
-              <code>(e) =&gt; e.A_ELEMENT_ID</code>.</p>
+              <code>(e) =&gt; e.A_ELEMENT_ID</code>.
+            </p>
           </div>
         </div>
       </section>
@@ -601,7 +638,8 @@ console.log(getId({ A_ELEMENT_ID: "E1" }));</code></pre>
           <span class="ch-num">03</span>
           <h2 id="nizovi-h">Nizovi i tipične metode <span class="ch-badge">obavezno</span></h2>
           <p class="ch-intro">Nizovi (arrays) se u projektu intenzivno koriste za transformaciju podataka. Metode
-            <code>map</code>, <code>filter</code> i <code>reduce</code> zamjenjuju većinu ručno pisanih petlji.</p>
+            <code>map</code>, <code>filter</code> i <code>reduce</code> zamjenjuju većinu ručno pisanih petlji.
+          </p>
         </div>
 
         <article class="topic" id="nizovi-osnove">
@@ -685,7 +723,8 @@ console.log(getId({ A_ELEMENT_ID: "E1" }));</code></pre>
             </a>
           </div>
           <p>Važno: <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>find</code>, <code>some</code> i
-            <code>join</code> <strong>ne mijenjaju originalni niz</strong> — vraćaju novu vrijednost.</p>
+            <code>join</code> <strong>ne mijenjaju originalni niz</strong> — vraćaju novu vrijednost.
+          </p>
           <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_array_iteration.asp" target="_blank"
               rel="noopener">W3Schools — JS Array Iteration</a></p>
         </article>
@@ -732,7 +771,8 @@ console.log(getId({ A_ELEMENT_ID: "E1" }));</code></pre>
 
           <p><strong>reduce</strong> — prolazi kroz niz i „nakuplja” rezultat. Callback prima
             <strong>akumulator</strong> (dosadašnji rezultat) i trenutni element. Drugi argument je početna vrijednost —
-            uvijek je navedi.</p>
+            uvijek je navedi.
+          </p>
           <div class="play" data-play data-file="reduce.js">
             <script type="text/plain">
       const elements = [
@@ -757,7 +797,8 @@ console.log(getId({ A_ELEMENT_ID: "E1" }));</code></pre>
           <div class="note tip"><strong>Kako čitati reduce</strong>
             <p>Za zbroj gornjih elemenata: početno <code>sum = 0</code> → <code>0 + 300 = 300</code> →
               <code>300 + 900 = 1200</code> → <code>1200 + 1200 = 2400</code>. Dodaj
-              <code>console.log(sum, element)</code> u callback i pokreni da vidiš svaki korak.</p>
+              <code>console.log(sum, element)</code> u callback i pokreni da vidiš svaki korak.
+            </p>
           </div>
           <p class="src">Izvor: <a href="https://www.w3schools.com/jsref/jsref_map.asp" target="_blank"
               rel="noopener">W3Schools — Array map()</a> · <a href="https://www.w3schools.com/jsref/jsref_filter.asp"
@@ -768,7 +809,8 @@ console.log(getId({ A_ELEMENT_ID: "E1" }));</code></pre>
 
         <article class="topic" id="nizovi-find">
           <h3><span class="tnum">3.4</span><code>find</code>, <code>some</code>, <code>forEach</code> i
-            <code>join</code></h3>
+            <code>join</code>
+          </h3>
           <div class="play" data-play data-file="find-some.js">
             <script type="text/plain">
       const elements = [
@@ -890,7 +932,8 @@ console.log(r);</code></pre>
               <button class="quiz-opt" data-opt="c" type="button"><code>undefined</code></button>
             </div>
             <p class="quiz-fb">Prazan niz vraća <code>filter</code>, a <code>-1</code> vraća <code>findIndex</code> /
-              <code>indexOf</code>.</p>
+              <code>indexOf</code>.
+            </p>
           </div>
           <div class="quiz" data-answer="a">
             <p class="quiz-q">Koja je vrijednost <code>total</code>?</p>
@@ -953,7 +996,8 @@ console.log(r);</code></pre>
           <h3><span class="tnum">4.2</span>Pristup točkom i uglatim zagradama</h3>
           <p><strong>Točka</strong> (<code>element.A_WIDTH</code>) se koristi kad ime svojstva znaš unaprijed.
             <strong>Uglate zagrade</strong> (<code>element[attributeName]</code>) kad je ime u varijabli ili se računa
-            tijekom izvođenja.</p>
+            tijekom izvođenja.
+          </p>
           <div class="play" data-play data-file="pristup.js">
             <script type="text/plain">
       const element = { A_WIDTH: 1000, A_HEIGHT: 900, A_LENGTH: 1200 };
@@ -980,7 +1024,8 @@ console.log(r);</code></pre>
           <h3><span class="tnum">4.3</span>Optional chaining <code>?.</code> i nullish fallback <code>??</code></h3>
           <p>Čitanje svojstva od <code>undefined</code> ili <code>null</code> baca <code>TypeError</code>. Operator
             <code>?.</code> u tom slučaju umjesto greške vraća <code>undefined</code>. Operator <code>??</code> daje
-            zamjensku vrijednost kad je lijeva strana <code>null</code> ili <code>undefined</code> („nullish”).</p>
+            zamjensku vrijednost kad je lijeva strana <code>null</code> ili <code>undefined</code> („nullish”).
+          </p>
           <div class="play" data-play data-file="optional.js">
             <script type="text/plain">
       const element = { A_SUPPLY_INLET: { side: "left" } };
@@ -1028,7 +1073,8 @@ console.log(r);</code></pre>
           <h3><span class="tnum">4.4</span>Pretvorba u boolean <code>!!</code> — truthy i falsy</h3>
           <p>U uvjetima JavaScript svaku vrijednost tretira kao istinitu (truthy) ili lažnu (falsy). Dvostruka negacija
             <code>!!value</code> pretvara vrijednost u pravi <code>true</code> / <code>false</code> — korisno kad želiš
-            spremiti zastavicu.</p>
+            spremiti zastavicu.
+          </p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1040,7 +1086,8 @@ console.log(r);</code></pre>
               <tbody>
                 <tr>
                   <td><code>false</code>, <code>0</code>, <code>-0</code>, <code>""</code>, <code>null</code>,
-                    <code>undefined</code>, <code>NaN</code></td>
+                    <code>undefined</code>, <code>NaN</code>
+                  </td>
                   <td><code>"0"</code>, <code>"false"</code>, <code>[]</code>, <code>{}</code>, <code>-1</code></td>
                 </tr>
               </tbody>
@@ -1090,7 +1137,8 @@ console.log(r);</code></pre>
           </div>
           <p><strong>Uvjetna svojstva.</strong> Izraz <code>...(uvjet &amp;&amp; { kljuc })</code> dodaje svojstvo samo
             ako je uvjet ispunjen. Kad uvjet nije ispunjen, spread dobije <code>false</code>, a spread od
-            <code>false</code> ne dodaje ništa.</p>
+            <code>false</code> ne dodaje ništa.
+          </p>
           <div class="play" data-play data-file="uvjetni-spread.js">
             <script type="text/plain">
       const base = { type: "CFG_FAN_ELEMENT" };
@@ -1112,10 +1160,12 @@ console.log(r);</code></pre>
           </div>
           <div class="note warn"><strong>Plitka kopija</strong>
             <p>Spread kopira samo prvu razinu. Ako trebaš promijeniti ugniježđeni objekt, raspakiraj i njega:
-              <code>{ ...cfg, dimensions: { ...cfg.dimensions, width: 1 } }</code>.</p>
+              <code>{ ...cfg, dimensions: { ...cfg.dimensions, width: 1 } }</code>.
+            </p>
           </div>
           <p>Srodna sintaksa je <strong>destrukturiranje</strong> — izvlačenje svojstava u varijable:
-            <code>const { A_WIDTH, A_HEIGHT } = element;</code></p>
+            <code>const { A_WIDTH, A_HEIGHT } = element;</code>
+          </p>
           <p class="src">Izvor: <a href="https://www.w3schools.com/jsref/jsref_oper_spread.asp" target="_blank"
               rel="noopener">W3Schools — Spread Operator</a> · <a href="https://www.w3schools.com/js/js_es6.asp"
               target="_blank" rel="noopener">JavaScript ES6</a> · <a
@@ -1136,7 +1186,8 @@ const gap = opts.gap ?? 20;</code></pre>
               <button class="quiz-opt" data-opt="c" type="button"><code>undefined</code></button>
             </div>
             <p class="quiz-fb"><code>??</code> zamjenjuje samo <code>null</code> i <code>undefined</code>. S
-              <code>||</code> bi rezultat bio 20.</p>
+              <code>||</code> bi rezultat bio 20.
+            </p>
           </div>
           <div class="quiz" data-answer="c">
             <p class="quiz-q">Što je rezultat?</p>
@@ -1319,7 +1370,8 @@ const gap = opts.gap ?? 20;</code></pre>
           <p>Elementi klima-komore povezani su vezama (connections) — to je <strong>graf</strong>. Da bismo pronašli sve
             elemente povezane s početnim, koristimo <strong>stog</strong> (niz s <code>push</code>/<code>pop</code>),
             <code>Map</code> za brzo dohvaćanje veza i <code>Set</code> da isti element ne obradimo dvaput (inače bi
-            petlja kod kružnih veza trajala zauvijek).</p>
+            petlja kod kružnih veza trajala zauvijek).
+          </p>
           <div class="play" data-play data-file="obilazak-grafa.js">
             <script type="text/plain">
       const connections = [
@@ -1380,14 +1432,16 @@ console.log(s.size);</code></pre>
           </div>
           <div class="quiz" data-answer="c">
             <p class="quiz-q">Kako dohvatiti vrijednost iz <code>Map</code> objekta <code>m</code> za ključ
-              <code>"E1"</code>?</p>
+              <code>"E1"</code>?
+            </p>
             <div class="quiz-opts">
               <button class="quiz-opt" data-opt="a" type="button"><code>m["E1"]</code></button>
               <button class="quiz-opt" data-opt="b" type="button"><code>m.E1</code></button>
               <button class="quiz-opt" data-opt="c" type="button"><code>m.get("E1")</code></button>
             </div>
             <p class="quiz-fb">Vrijednosti dodane sa <code>set</code> čitaju se isključivo sa <code>get</code>.
-              <code>m["E1"]</code> vraća <code>undefined</code>.</p>
+              <code>m["E1"]</code> vraća <code>undefined</code>.
+            </p>
           </div>
         </div>
       </section>
@@ -1466,7 +1520,7 @@ console.log(s.size);</code></pre>
           <div class="note"><strong>U pregledniku</strong>
             <p>Moduli rade samo uz <code>&lt;script type="module"&gt;</code> i samo preko HTTP(s) protokola — otvaranje
               HTML datoteke dvoklikom (<code>file://</code>) neće raditi. Za lokalni razvoj pokreni mali server, npr.
-              ekstenziju Live Server u VS Codeu. U pregledniku putanja obično završava s <code>.js</code>; alati za
+              ekstenziju Live Server u VS Codeu. U pregledniku putanja obično završava s <code>.js</code>, alati za
               build (bundleri) dopuštaju i izostavljanje ekstenzije, kao u primjerima iz projekta.</p>
           </div>
           <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_modules.asp" target="_blank"
@@ -1481,7 +1535,8 @@ console.log(s.size);</code></pre>
           <div class="tree"><span class="c">src/</span>
             ├── ahuNext_assemble3d.js <span class="c">← orkestrator: export function assemble3d()</span>
             ├── ahuNext_assemble3d_getSelectedValues.js <span class="c">← čita odabrane vrijednosti konfiguracije</span>
-            ├── ahuNext_assemble3d_getRenderInformation.js <span class="c">← switch po tipu elementa → render podaci</span>
+            ├── ahuNext_assemble3d_getRenderInformation.js <span class="c">← switch po tipu elementa → render
+              podaci</span>
             └── ahuNext_assemble3d_validate.js <span class="c">← provjere i jasne poruke o greškama</span></div>
           <ul>
             <li><strong>Kad čitaš tuđi kod</strong>, kreni od orkestratora i prati <code>import</code> naredbe prema
@@ -1590,17 +1645,1100 @@ console.log(s.size);</code></pre>
         </div>
       </section>
 
-      <!-- ================= 07 SAMOPROVJERA ================= -->
-      <section class="chapter" id="provjera" aria-labelledby="provjera-h">
+      <!-- ================= 07 PROTOTIP ================= -->
+      <section class="chapter" id="prototipovi" aria-labelledby="prototipovi-h">
         <div class="ch-head">
           <span class="ch-num">07</span>
+          <h2 id="prototipovi-h">Prototip i konstruktorske funkcije</h2>
+          <p class="ch-intro">Prije klasa (ES6) objekti istog tipa radili su se konstruktorskim funkcijama i
+            prototipom. Klase iz poglavlja 08 ispod haube rade potpuno isto, pa razumijevanje kreće odavde.</p>
+        </div>
+
+        <article class="topic" id="prototipovi-konstruktor">
+          <h3><span class="tnum">7.1</span>Konstruktorske funkcije i <code>new</code></h3>
+          <p>Kad trebaš <strong>puno objekata istog oblika</strong> (npr. sve elemente jedne klima-komore), ne pišeš
+            svaki objektni literal ručno, nego napraviš „kalup” — <strong>konstruktorsku funkciju</strong>. Po dogovoru
+            ime joj počinje velikim slovom.</p>
+          <ul>
+            <li>Unutar konstruktora <code>this</code> nema vrijednost dok ga <code>new</code> ne pozove — tada
+              <code>this</code> pokazuje na novi, prazni objekt.
+            </li>
+            <li>Vrijednosti postavljene u konstruktoru su početne vrijednosti svakog novog objekta.</li>
+            <li>Ugrađeni tipovi rade isto: <code>new Map()</code>, <code>new Set()</code>, <code>new Date()</code>,
+              <code>new Error()</code>.
+            </li>
+          </ul>
+          <div class="play" data-play data-file="konstruktor.js">
+            <script type="text/plain">
+      // Konstruktorska funkcija — "kalup" za elemente klima-komore
+      function Element(id, type, length) {
+        this.A_ELEMENT_ID = id;
+        this.type = type;
+        this.A_LENGTH = length;
+      }
+
+      const e1 = new Element("E1", "CFG_FILTER_ELEMENT", 300);
+      const e2 = new Element("E2", "CFG_FAN_ELEMENT", 900);
+
+      console.log(e1);
+      console.log(e2.A_LENGTH);
+
+      // svojstvo dodano JEDNOM objektu — ostali ga nemaju
+      e1.filterClass = "ePM1 55%";
+      console.log(e1.filterClass, e2.filterClass);
+
+      // svojstvo dodano samoj funkciji NE dolazi u objekte
+      Element.unit = "mm";
+      console.log(e1.unit);
+    </script>
+          </div>
+          <div class="note warn"><strong>Ne zaboravi <code>new</code></strong>
+            <p>Bez <code>new</code> funkcija se izvrši kao obična funkcija: <code>this</code> je u strogom načinu rada
+              <code>undefined</code>, pa <code>Element("E3", ...)</code> baca <code>TypeError: Cannot set properties
+              of undefined</code>. Takve poruke naučit ćeš čitati u poglavlju 09.
+            </p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_object_constructors.asp" target="_blank"
+              rel="noopener">W3Schools — JS Object Constructors</a></p>
+        </article>
+
+        <article class="topic" id="prototipovi-prototype">
+          <h3><span class="tnum">7.2</span>Prototip i lanac prototipova</h3>
+          <p>Svaka funkcija ima objekt <code>prototype</code>. Svaki objekt napravljen s <code>new</code> dobiva
+            skrivenu
+            vezu na taj objekt. Kad JavaScript ne nađe svojstvo na samom objektu, traži ga na prototipu, pa na
+            prototipu prototipa — sve do <code>Object.prototype</code>, čiji je prototip <code>null</code>. To je
+            <strong>lanac prototipova</strong>.
+          </p>
+          <ol class="chain" aria-label="Lanac prototipova objekta e1">
+            <li><span class="chain-box own"><code>e1</code><small>A_ELEMENT_ID, type, A_LENGTH</small></span></li>
+            <li><span class="chain-box"><code>Element.prototype</code><small>opis(), unit</small></span></li>
+            <li><span class="chain-box"><code>Object.prototype</code><small>toString(), hasOwnProperty()…</small></span>
+            </li>
+            <li><span class="chain-box end"><code>null</code><small>kraj lanca</small></span></li>
+          </ol>
+          <p>Metode se zato stavljaju na <code>prototype</code>: postoje <strong>jednom u memoriji</strong> i dijele ih
+            svi objekti, umjesto da svaki element nosi svoju kopiju funkcije.</p>
+          <div class="play" data-play data-file="prototip.js">
+            <script type="text/plain">
+      function Element(id, type, length) {
+        this.A_ELEMENT_ID = id;
+        this.type = type;
+        this.A_LENGTH = length;
+      }
+
+      // metoda na prototipu — dijele je SVI elementi
+      Element.prototype.opis = function () {
+        return this.A_ELEMENT_ID + " (" + this.type + "), duljina " + this.A_LENGTH + " mm";
+      };
+      // zajednička zadana vrijednost
+      Element.prototype.unit = "mm";
+
+      const e1 = new Element("E1", "CFG_FILTER_ELEMENT", 300);
+      const e2 = new Element("E2", "CFG_FAN_ELEMENT", 900);
+
+      console.log(e1.opis());
+      console.log(e2.unit);                  // pronađeno na prototipu
+      console.log(e1.opis === e2.opis);      // true — ista funkcija
+
+      // vlastito ili naslijeđeno svojstvo?
+      console.log(Object.hasOwn(e1, "A_LENGTH"), Object.hasOwn(e1, "opis"));
+
+      // vlastito svojstvo "zasjenjuje" ono s prototipa
+      e1.unit = "m";
+      console.log(e1.unit, e2.unit);
+
+      // hodanje po lancu
+      console.log(Object.getPrototypeOf(e1) === Element.prototype);
+      console.log(Object.getPrototypeOf(Element.prototype) === Object.prototype);
+      console.log(Object.getPrototypeOf(Object.prototype));
+    </script>
+          </div>
+          <div class="note warn"><strong>Mijenjaj samo svoje prototipove</strong>
+            <p>Tehnički možeš dodati metodu i na <code>Array.prototype</code> ili <code>Object.prototype</code>, ali to
+              mijenja ponašanje <em>svih</em> nizova i objekata u aplikaciji i bibliotekama. Nikad ne mijenjaj
+              prototipove ugrađenih objekata.</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_object_prototypes.asp" target="_blank"
+              rel="noopener">W3Schools — JS Object Prototypes</a></p>
+        </article>
+
+        <article class="topic" id="prototipovi-nasljedivanje">
+          <h3><span class="tnum">7.3</span>Nasljeđivanje preko prototipova</h3>
+          <p>Ventilator <strong>je</strong> element klima-komore, ali ima i nešto svoje — brzinu vrtnje. Umjesto da
+            ponovno pišemo sve što element već zna, <code>Ventilator</code> nasljeđuje <code>Element</code>. Prije
+            klasa za to su trebala tri koraka:</p>
+          <ol>
+            <li>u konstruktoru pozovi roditelja: <code>Element.call(this, ...)</code></li>
+            <li>poveži prototipove: <code>Ventilator.prototype = Object.create(Element.prototype)</code></li>
+            <li>vrati izgubljeni <code>constructor</code>: <code>Ventilator.prototype.constructor = Ventilator</code>
+            </li>
+          </ol>
+          <div class="play" data-play data-file="ventilator-prototip.js">
+            <script type="text/plain">
+      function Element(id, length) {
+        this.A_ELEMENT_ID = id;
+        this.A_LENGTH = length;
+      }
+
+      Element.prototype.opis = function () {
+        return this.A_ELEMENT_ID + ": duljina " + this.A_LENGTH + " mm";
+      };
+
+      function Ventilator(id, length, rpm) {
+        Element.call(this, id, length); // 1) poziv roditeljskog konstruktora
+        this.rpm = rpm;
+      }
+
+      Ventilator.prototype = Object.create(Element.prototype); // 2) veza prototipova
+      Ventilator.prototype.constructor = Ventilator;           // 3) ispravan constructor
+
+      // metode samo za ventilatore
+      Ventilator.prototype.ubrzaj = function (iznos) {
+        this.rpm += iznos;
+      };
+
+      Ventilator.prototype.status = function () {
+        return this.A_ELEMENT_ID + " se vrti " + this.rpm + " o/min";
+      };
+
+      const v1 = new Ventilator("E2", 900, 1200);
+      v1.ubrzaj(300);
+      console.log(v1.opis());    // naslijeđeno od Element
+      console.log(v1.status());  // vlastita metoda
+      console.log(v1 instanceof Ventilator, v1 instanceof Element);
+      console.log(v1.constructor.name);
+      console.log(v1);
+    </script>
+          </div>
+          <ol class="chain" aria-label="Lanac prototipova objekta v1">
+            <li><span class="chain-box own"><code>v1</code><small>A_ELEMENT_ID, A_LENGTH, rpm</small></span></li>
+            <li><span class="chain-box"><code>Ventilator.prototype</code><small>ubrzaj(), status()</small></span></li>
+            <li><span class="chain-box"><code>Element.prototype</code><small>opis()</small></span></li>
+            <li><span class="chain-box"><code>Object.prototype</code></span></li>
+            <li><span class="chain-box end"><code>null</code></span></li>
+          </ol>
+          <div class="note"><strong>Gdje ćeš ovo sresti</strong>
+            <p>U novom kodu koristi <code>class</code> (poglavlje 08). Ovaj zapis ipak trebaš prepoznati: pojavljuje se
+              u starijem kodu, bibliotekama i odgovorima na forumima — a <code>class</code> se ponaša upravo ovako.</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_object_prototypes.asp" target="_blank"
+              rel="noopener">W3Schools — JS Object Prototypes</a> · <a
+              href="https://www.w3schools.com/js/js_object_constructors.asp" target="_blank" rel="noopener">JS Object
+              Constructors</a></p>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Prototip</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Što ispisuje zadnji redak?</p>
+            <pre><code>function Element(id) { this.A_ELEMENT_ID = id; }
+Element.unit = "mm";
+const e = new Element("E1");
+console.log(e.unit);</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>"mm"</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>undefined</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>TypeError</code></button>
+            </div>
+            <p class="quiz-fb">Svojstvo je dodano funkciji, a ne njenom prototipu. Ispravno je
+              <code>Element.prototype.unit = "mm"</code>.
+            </p>
+          </div>
+          <div class="quiz" data-answer="c">
+            <p class="quiz-q">Objekt <code>e1</code> nema vlastitu metodu <code>opis</code>. Gdje je JavaScript traži
+              sljedeću?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button">U globalnom opsegu (<code>window</code>)</button>
+              <button class="quiz-opt" data-opt="b" type="button">Nigdje — odmah baca grešku</button>
+              <button class="quiz-opt" data-opt="c" type="button">Na <code>Element.prototype</code>, pa dalje po lancu
+              </button>
+            </div>
+            <p class="quiz-fb">Traženje ide lancem prototipova: objekt → <code>Element.prototype</code> →
+              <code>Object.prototype</code> → <code>null</code>. Tek na kraju lanca rezultat je
+              <code>undefined</code>.
+            </p>
+          </div>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Što se dogodi ako izostaviš <code>Ventilator.prototype.constructor = Ventilator</code>?
+            </p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>new Ventilator()</code> baca grešku</button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>v1.constructor</code> pokazuje na
+                <code>Element</code></button>
+              <button class="quiz-opt" data-opt="c" type="button">Ventilator ne nasljeđuje <code>opis()</code></button>
+            </div>
+            <p class="quiz-fb">Nasljeđivanje i dalje radi, ali <code>Object.create</code> je napravio novi prototip bez
+              vlastitog <code>constructor</code> svojstva, pa se nasljeđuje ono od <code>Element</code>. Isprobaj u
+              primjeru 7.3.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 08 KLASE ================= -->
+      <section class="chapter" id="klase" aria-labelledby="klase-h">
+        <div class="ch-head">
+          <span class="ch-num">08</span>
+          <h2 id="klase-h">Klase i nasljeđivanje</h2>
+          <p class="ch-intro">Ključna riječ <code>class</code> (ES6) je čitljiviji zapis istog mehanizma prototipa.
+            Ovdje su konstruktor, metode, <code>extends</code> i <code>super</code>, getteri i setteri, statički članovi
+            te nasljeđivanje kroz više razina.</p>
+        </div>
+
+        <article class="topic" id="klase-sintaksa">
+          <h3><span class="tnum">8.1</span>Sintaksa klase</h3>
+          <p>Klasa je <strong>predložak</strong> za objekte, a ne sam objekt. Metoda koja se mora zvati točno
+            <code>constructor()</code> izvršava se automatski kad napraviš objekt s <code>new</code>. Ostale metode
+            pišu se bez riječi <code>function</code> i bez zareza između njih.
+          </p>
+          <div class="play" data-play data-file="klasa.js">
+            <script type="text/plain">
+      class Element {
+        constructor(id, type, length) {
+          this.A_ELEMENT_ID = id;
+          this.type = type;
+          this.A_LENGTH = length;
+        }
+
+        // metode se automatski spremaju na Element.prototype
+        opis() {
+          return `${this.A_ELEMENT_ID} (${this.type}), duljina ${this.A_LENGTH} mm`;
+        }
+
+        // metoda s parametrom
+        lengthIn(unit) {
+          return unit === "m" ? this.A_LENGTH / 1000 : this.A_LENGTH;
+        }
+      }
+
+      const filter = new Element("E1", "CFG_FILTER_ELEMENT", 300);
+      console.log(filter.opis());
+      console.log(filter.lengthIn("m"), "m");
+      console.log(filter);
+
+      // ispod haube: klasa je funkcija, a metode žive na prototipu
+      console.log(typeof Element);
+      console.log(Object.hasOwn(Element.prototype, "opis"));
+    </script>
+          </div>
+          <ul>
+            <li>Ako izostaviš <code>constructor()</code>, JavaScript doda prazan.</li>
+            <li>Tijelo klase uvijek radi u <strong>strogom načinu</strong> (<code>"use strict"</code>) — korištenje
+              nedeklarirane varijable je greška.</li>
+            <li>Klase se <strong>ne podižu</strong> (nisu „hoisted”): klasu prvo deklariraj, a tek onda koristi. Obična
+              deklaracija funkcije iz 7.1 može se koristiti i prije mjesta gdje je napisana.</li>
+          </ul>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_classes.asp" target="_blank"
+              rel="noopener">W3Schools — JS Classes</a></p>
+        </article>
+
+        <article class="topic" id="klase-extends">
+          <h3><span class="tnum">8.2</span>Nasljeđivanje: <code>extends</code> i <code>super</code></h3>
+          <p>Isti ventilator iz 7.3, ali s klasama. Tri koraka s prototipom zamjenjuje jedna riječ:
+            <code>extends</code>.
+          </p>
+          <ul>
+            <li><code>super(...)</code> u konstruktoru poziva roditeljski konstruktor i mora biti pozvan <strong>prije
+                prvog korištenja <code>this</code></strong>.</li>
+            <li>Metoda istog imena u djetetu <strong>nadjačava</strong> (override) roditeljsku.</li>
+            <li><code>super.opis()</code> unutar metode poziva roditeljsku verziju — ne moraš ponavljati njen kod.</li>
+          </ul>
+          <div class="play" data-play data-file="ventilator-klasa.js">
+            <script type="text/plain">
+      class Element {
+        constructor(id, length) {
+          this.A_ELEMENT_ID = id;
+          this.A_LENGTH = length;
+        }
+
+        opis() {
+          return `${this.A_ELEMENT_ID}: duljina ${this.A_LENGTH} mm`;
+        }
+      }
+
+      class Ventilator extends Element {
+        constructor(id, length, rpm) {
+          super(id, length); // poziv roditeljskog konstruktora — PRIJE this
+          this.rpm = rpm;
+        }
+
+        ubrzaj(iznos) {
+          this.rpm += iznos;
+        }
+
+        status() {
+          return `${this.A_ELEMENT_ID} se vrti ${this.rpm} o/min`;
+        }
+
+        // nadjačavanje metode roditelja
+        opis() {
+          return `${super.opis()}, brzina ${this.rpm} o/min`;
+        }
+      }
+
+      const v1 = new Ventilator("E2", 900, 1200);
+      v1.ubrzaj(300);
+      console.log(v1.opis());
+      console.log(v1.status());
+      console.log(v1 instanceof Element);
+      console.log(v1);
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_class_inheritance.asp" target="_blank"
+              rel="noopener">W3Schools — JS Class Inheritance</a></p>
+        </article>
+
+        <article class="topic" id="klase-getset">
+          <h3><span class="tnum">8.3</span>Getteri, setteri i statički članovi</h3>
+          <p><strong>Getter</strong> (<code>get</code>) i <strong>setter</strong> (<code>set</code>) izgledaju kao
+            obično svojstvo — čitaš ga bez zagrada (<code>v.rpm</code>) i postavljaš dodjelom (<code>v.rpm =
+            1500</code>) — ali iza njih se izvršava tvoj kod. Idealno mjesto za provjeru vrijednosti.</p>
+          <p><strong>Statički</strong> članovi (<code>static</code>) pripadaju samoj klasi, a ne objektima. Pozivaju se
+            na klasi (<code>Ventilator.fromConfig(...)</code>), ako u statičkoj metodi trebaš objekt, predaj ga kao
+            parametar.</p>
+          <div class="play" data-play data-file="getter-setter.js">
+            <script type="text/plain">
+      class Ventilator {
+        static MAX_RPM = 3000; // statičko svojstvo — pripada klasi
+
+        constructor(id, rpm) {
+          this.A_ELEMENT_ID = id;
+          this.rpm = rpm; // prolazi kroz setter, dakle i kroz provjeru
+        }
+
+        get rpm() {
+          return this._rpm;
+        }
+
+        set rpm(value) {
+          if (typeof value !== "number" || value < 0 || value > Ventilator.MAX_RPM) {
+            throw new RangeError(`rpm mora biti broj 0–${Ventilator.MAX_RPM}, dobiveno: ${value}`);
+          }
+          this._rpm = value;
+        }
+
+        // statička "tvornička" metoda: od konfiguracijskog objekta radi ventilator
+        static fromConfig(cfg) {
+          return new Ventilator(cfg.A_ELEMENT_ID, cfg.A_RPM ?? 1000);
+        }
+      }
+
+      const v = Ventilator.fromConfig({ A_ELEMENT_ID: "E2", A_RPM: 1200 });
+      console.log(v.rpm);          // getter — bez zagrada
+      v.rpm = 2500;                // setter — dodjela
+      console.log(v.rpm);
+      console.log(Ventilator.MAX_RPM);
+      console.log(typeof v.fromConfig); // statičko nije na objektu
+      console.log(v);
+
+      try {
+        v.rpm = 5000;
+      } catch (err) {
+        console.error(`${err.name}: ${err.message}`);
+      }
+    </script>
+          </div>
+          <div class="note"><strong>Zašto <code>_rpm</code>?</strong>
+            <p>Getter ili setter ne smije imati isto ime kao svojstvo u kojem se vrijednost čuva — <code>this.rpm =
+              value</code> unutar settera pozvao bi samog sebe beskonačno. Zato se po dogovoru koristi
+              <code>_rpm</code>. Noviji JavaScript ima i prava privatna polja s <code>#</code> (<code>#rpm</code>) koja
+              se izvana uopće ne vide.
+            </p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_class_inheritance.asp" target="_blank"
+              rel="noopener">W3Schools — JS Class Inheritance (Getters and Setters)</a> · <a
+              href="https://www.w3schools.com/js/js_class_static.asp" target="_blank" rel="noopener">JS Static
+              Methods</a></p>
+        </article>
+
+        <article class="topic" id="klase-dubina">
+          <h3><span class="tnum">8.4</span>Nasljeđivanje kroz više razina</h3>
+          <p>Lanac može biti i dublji: <code>Element</code> → <code>Ventilator</code> → <code>ECVentilator</code>.
+            Svaka razina dodaje svoje, a <code>super.opis()</code> uvijek poziva <strong>najbližeg</strong> roditelja
+            koji ima tu metodu. Želiš li preskočiti razinu, metodu „djeda” pozivaš izravno s prototipa:
+            <code>Element.prototype.opis.call(this)</code>.
+          </p>
+          <div class="play" data-play data-file="nasljedivanje-dubina.js">
+            <script type="text/plain">
+      class Element {
+        constructor(id, length) {
+          this.A_ELEMENT_ID = id;
+          this.A_LENGTH = length;
+        }
+
+        opis() {
+          return `Element ${this.A_ELEMENT_ID}, duljina ${this.A_LENGTH} mm`;
+        }
+      }
+
+      class Ventilator extends Element {
+        constructor(id, length, rpm) {
+          super(id, length);
+          this.rpm = rpm;
+        }
+
+        ubrzaj(iznos) {
+          this.rpm += iznos;
+        }
+
+        opis() {
+          return `${super.opis()} | ventilator ${this.rpm} o/min`;
+        }
+      }
+
+      class ECVentilator extends Ventilator {
+        constructor(id, rpm, model) {
+          super(id, 900, rpm); // duljina modula je za ovaj tip uvijek 900 mm
+          this.model = model;
+        }
+
+        opis() {
+          return `${super.opis()} | EC model ${this.model}`;
+        }
+
+        // preskače razinu Ventilator i poziva izravno metodu "djeda"
+        opisElementa() {
+          return Element.prototype.opis.call(this);
+        }
+      }
+
+      const ec = new ECVentilator("E3", 1400, "EC-400");
+      ec.ubrzaj(200);
+
+      console.log(ec.opis());          // ECVentilator → Ventilator → Element
+      console.warn(ec.opisElementa()); // samo razina Element
+      console.log(ec instanceof ECVentilator, ec instanceof Ventilator, ec instanceof Element);
+
+      // ispiši lanac prototipova objekta ec
+      const lanac = [];
+      for (let p = Object.getPrototypeOf(ec); p; p = Object.getPrototypeOf(p)) {
+        lanac.push(p.constructor.name);
+      }
+      console.log(lanac.join(" → "));
+    </script>
+          </div>
+          <ol class="chain" aria-label="Lanac prototipova objekta ec">
+            <li><span class="chain-box own"><code>ec</code><small>A_ELEMENT_ID, A_LENGTH, rpm, model</small></span></li>
+            <li><span class="chain-box"><code>ECVentilator.prototype</code><small>opis(), opisElementa()</small></span>
+            </li>
+            <li><span class="chain-box"><code>Ventilator.prototype</code><small>ubrzaj(), opis()</small></span></li>
+            <li><span class="chain-box"><code>Element.prototype</code><small>opis()</small></span></li>
+            <li><span class="chain-box end"><code>Object.prototype</code> → <code>null</code></span></li>
+          </ol>
+          <div class="note tip"><strong>Ne pretjeruj s dubinom</strong>
+            <p>Dvije do tri razine su čitljive. Ako lanac raste dalje, kod postaje težak za praćenje — tada je često
+              bolje svojstva složiti u objekt (kompozicija) nego dodavati još jednu podklasu.</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_class_inheritance.asp" target="_blank"
+              rel="noopener">W3Schools — JS Class Inheritance</a> · <a
+              href="https://www.w3schools.com/js/js_object_prototypes.asp" target="_blank" rel="noopener">JS Object
+              Prototypes</a></p>
+        </article>
+
+        <article class="topic" id="klase-polimorfizam">
+          <h3><span class="tnum">8.5</span>Polimorfizam: klase umjesto <code>switch</code> grananja</h3>
+          <p>U primjeru 6.3 funkcija <code>getRenderInformation</code> ima <code>switch</code> po
+            <code>element.type</code>. S klasama svaki tip elementa sam „zna” kako se opisuje: pozoveš istu metodu na
+            svakom objektu, a izvrši se verzija njegove klase. To se zove <strong>polimorfizam</strong>. Jedini
+            <code>switch</code> (ovdje objekt <code>KLASE</code>) ostaje na mjestu gdje od podataka nastaju objekti.
+          </p>
+          <div class="play" data-play data-file="polimorfizam.js">
+            <script type="text/plain">
+      class Element {
+        constructor(data) {
+          this.A_ELEMENT_ID = data.A_ELEMENT_ID;
+          this.A_LENGTH = data.A_LENGTH;
+        }
+
+        get label() {
+          return "Element";
+        }
+
+        getRenderInformation() {
+          return { id: this.A_ELEMENT_ID, label: this.label, length: this.A_LENGTH };
+        }
+      }
+
+      class Ventilator extends Element {
+        get label() {
+          return "Ventilator";
+        }
+      }
+
+      class Filtar extends Element {
+        constructor(data) {
+          super(data);
+          this.filterClass = data.filterClass ?? "ePM10 50%";
+        }
+
+        get label() {
+          return "Filtar";
+        }
+
+        getRenderInformation() {
+          return { ...super.getRenderInformation(), filterClass: this.filterClass };
+        }
+      }
+
+      // "tvornica": tip iz podataka → klasa
+      const KLASE = { CFG_FAN_ELEMENT: Ventilator, CFG_FILTER_ELEMENT: Filtar };
+
+      function createElement(data) {
+        const Klasa = KLASE[data.type];
+        if (!Klasa) throw new Error(`Unknown element type: ${data.type}`);
+        return new Klasa(data);
+      }
+
+      const data = [
+        { A_ELEMENT_ID: "E1", type: "CFG_FILTER_ELEMENT", A_LENGTH: 300, filterClass: "ePM1 55%" },
+        { A_ELEMENT_ID: "E2", type: "CFG_FAN_ELEMENT", A_LENGTH: 900 },
+      ];
+
+      const elements = data.map(createElement);
+      elements.forEach((e) => console.log(e.getRenderInformation()));
+      console.table(elements.map((e) => e.getRenderInformation()));
+    </script>
+          </div>
+          <div class="note"><strong>Klasa ili običan objekt?</strong>
+            <p>Za čiste podatke (konfiguracija, odgovor servera) dovoljni su objektni literali i funkcije iz poglavlja
+              03–04. Klasa se isplati kad podaci i ponašanje idu zajedno i kad ima više tipova s istim „sučeljem”.</p>
+          </div>
+        </article>
+
+        <article class="topic" id="klase-usporedba">
+          <h3><span class="tnum">8.6</span>Usporedba i vježbe</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Što</th>
+                  <th>Konstruktorska funkcija + prototip</th>
+                  <th>Klasa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Kalup</td>
+                  <td><code>function Element(id) { this.id = id; }</code></td>
+                  <td><code>class Element { constructor(id) {...} }</code></td>
+                </tr>
+                <tr>
+                  <td>Metoda</td>
+                  <td><code>Element.prototype.opis = function () {}</code></td>
+                  <td><code>opis() {}</code> unutar klase</td>
+                </tr>
+                <tr>
+                  <td>Nasljeđivanje</td>
+                  <td><code>Object.create(Element.prototype)</code> + <code>constructor</code></td>
+                  <td><code>class Ventilator extends Element</code></td>
+                </tr>
+                <tr>
+                  <td>Roditeljski konstruktor</td>
+                  <td><code>Element.call(this, id)</code></td>
+                  <td><code>super(id)</code></td>
+                </tr>
+                <tr>
+                  <td>Roditeljska metoda</td>
+                  <td><code>Element.prototype.opis.call(this)</code></td>
+                  <td><code>super.opis()</code></td>
+                </tr>
+                <tr>
+                  <td>Poziv bez <code>new</code></td>
+                  <td>greška u strogom načinu, inače tiho kvari podatke</td>
+                  <td>uvijek <code>TypeError</code></td>
+                </tr>
+                <tr>
+                  <td>Korištenje prije deklaracije</td>
+                  <td>radi (funkcija je hoisted)</td>
+                  <td><code>ReferenceError</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Vježbe</strong> — riješi ih u uređivaču ispod:</p>
+          <ol class="tasks">
+            <li>Napravi objekt <code>Ventilator</code> i pozovi sve njegove metode, uključujući naslijeđene.</li>
+            <li>Dodaj klasu <code>Filtar</code> (svojstvo <code>filterClass</code>) koja nasljeđuje <code>Element</code>
+              i nadjačava <code>opis()</code> pomoću <code>super.opis()</code>.</li>
+            <li>Dodaj u <code>Ventilator</code> metodu <code>uspori(iznos)</code> i osiguraj da <code>rpm</code> ne
+              ode ispod 0.</li>
+            <li>Dodaj klasu <code>Izmjenjivac</code> (svojstvo <code>ucinkovitost</code> u %) s getterom
+              <code>razred</code> koji vraća <code>"visoka"</code> za ≥ 75 %, inače <code>"niska"</code>.
+            </li>
+            <li>Prepiši primjer 7.3 u <code>class</code> sintaksu i provjeri da daje isti ispis.</li>
+          </ol>
+          <div class="play" data-play data-file="vjezbe-klase.js">
+            <script type="text/plain">
+      class Element {
+        constructor(id, length) {
+          this.A_ELEMENT_ID = id;
+          this.A_LENGTH = length;
+        }
+
+        opis() {
+          return `${this.A_ELEMENT_ID}: duljina ${this.A_LENGTH} mm`;
+        }
+      }
+
+      class Ventilator extends Element {
+        constructor(id, length, rpm) {
+          super(id, length);
+          this.rpm = rpm;
+        }
+
+        ubrzaj(iznos) {
+          this.rpm += iznos;
+        }
+
+        // TODO 3: uspori(iznos) — rpm ne smije ići ispod 0
+      }
+
+      // TODO 2: class Filtar extends Element { ... }
+
+      // TODO 4: class Izmjenjivac extends Element { ... get razred() { ... } }
+
+      // TODO 1: napravi ventilator i pozovi sve metode
+      const v = new Ventilator("E2", 900, 1200);
+      console.log(v.opis());
+    </script>
+          </div>
+          <details class="solution">
+            <summary>Prikaži rješenje vježbi 2–4</summary>
+            <div class="code" data-static data-file="vjezbe-klase-rjesenje.js">
+              <script type="text/plain">
+      // 3
+      uspori(iznos) {
+        this.rpm = Math.max(0, this.rpm - iznos);
+      }
+
+      // 2
+      class Filtar extends Element {
+        constructor(id, length, filterClass) {
+          super(id, length);
+          this.filterClass = filterClass;
+        }
+        opis() {
+          return `${super.opis()}, klasa ${this.filterClass}`;
+        }
+      }
+
+      // 4
+      class Izmjenjivac extends Element {
+        constructor(id, length, ucinkovitost) {
+          super(id, length);
+          this.ucinkovitost = ucinkovitost;
+        }
+        get razred() {
+          return this.ucinkovitost >= 75 ? "visoka" : "niska";
+        }
+      }
+    </script>
+            </div>
+          </details>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Klase</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="a">
+            <p class="quiz-q">Što se dogodi kod <code>new Ventilator("E2", 1200)</code>?</p>
+            <pre><code>class Ventilator extends Element {
+  constructor(id, rpm) {
+    this.rpm = rpm;
+    super(id);
+  }
+}</code></pre>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>ReferenceError</code> — <code>this</code> prije
+                <code>super()</code></button>
+              <button class="quiz-opt" data-opt="b" type="button">Radi normalno</button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>rpm</code> postaje <code>undefined</code>
+              </button>
+            </div>
+            <p class="quiz-fb">U podklasi <code>this</code> ne postoji dok roditeljski konstruktor ne napravi objekt.
+              <code>super(...)</code> uvijek ide prvi.
+            </p>
+          </div>
+          <div class="quiz" data-answer="c">
+            <p class="quiz-q"><code>fromConfig</code> je <code>static</code> metoda klase <code>Ventilator</code>, a
+              <code>v</code> je ventilator. Što radi <code>v.fromConfig(cfg)</code>?
+            </p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button">Isto što i <code>Ventilator.fromConfig(cfg)</code>
+              </button>
+              <button class="quiz-opt" data-opt="b" type="button">Mijenja objekt <code>v</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>TypeError: v.fromConfig is not a
+                  function</code></button>
+            </div>
+            <p class="quiz-fb">Statički članovi su na samoj klasi, ne na prototipu, pa ih objekti ne vide.</p>
+          </div>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Što ispisuje <code>console.log(typeof Ventilator)</code>?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>"class"</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>"function"</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>"object"</code></button>
+            </div>
+            <p class="quiz-fb">Klasa je posebna konstruktorska funkcija — zato se ispod haube ponaša kao primjeri iz
+              poglavlja 07.</p>
+          </div>
+          <div class="quiz" data-answer="a">
+            <p class="quiz-q">U klasi je <code>get rpm() { return this._rpm; }</code>. Kako ispravno čitaš vrijednost?
+            </p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>v.rpm</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>v.rpm()</code></button>
+              <button class="quiz-opt" data-opt="c" type="button"><code>v.get.rpm</code></button>
+            </div>
+            <p class="quiz-fb">Getter se čita kao svojstvo, bez zagrada. <code>v.rpm()</code> bi pokušao pozvati broj
+              i bacio <code>TypeError</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 09 DEBUGGING ================= -->
+      <section class="chapter" id="debugging" aria-labelledby="debugging-h">
+        <div class="ch-head">
+          <span class="ch-num">09</span>
+          <h2 id="debugging-h">Debugging: traženje i ispravljanje grešaka</h2>
+          <p class="ch-intro">Greške su normalan dio programiranja. Razlika između početnika i iskusnog programera nije
+            u broju grešaka, nego u tome koliko brzo ih nađe. Ovdje su postupak, konzola i debugger u pregledniku.</p>
+        </div>
+
+        <article class="topic" id="debugging-postupak">
+          <h3><span class="tnum">9.1</span>Postupak i čitanje poruke o grešci</h3>
+          <p>Kad nešto ne radi, nemoj nasumično mijenjati kod. Prati četiri koraka:</p>
+          <ol class="chain steps" aria-label="Postupak traženja greške">
+            <li><span class="chain-box"><b>1. Pročitaj</b><small>tip greške, poruku i redak</small></span></li>
+            <li><span class="chain-box"><b>2. Ponovi</b><small>izazovi grešku namjerno, svaki put</small></span></li>
+            <li><span class="chain-box"><b>3. Smanji</b><small>izdvoji najmanji kod koji je pokazuje</small></span></li>
+            <li><span class="chain-box"><b>4. Ispravi</b><small>jednu stvar odjednom, pa ponovno pokreni</small></span>
+            </li>
+          </ol>
+          <p>Poruka ima tri dijela: <strong>tip</strong> (<code>TypeError</code>), <strong>opis</strong>
+            (<code>Cannot read properties of undefined (reading 'width')</code>) i <strong>mjesto</strong> (datoteka i
+            redak). Uređivači u ovom vodiču uz neuhvaćenu grešku ispisuju i redak.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tip</th>
+                  <th>Što znači</th>
+                  <th>Tipičan uzrok</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>SyntaxError</code></td>
+                  <td>Kod se ne može ni pročitati — ništa se ne izvrši</td>
+                  <td>zagrada ili navodnik viška/manjka, zarez između metoda klase</td>
+                </tr>
+                <tr>
+                  <td><code>ReferenceError</code></td>
+                  <td>Ime koje ne postoji (još)</td>
+                  <td>tipfeler u imenu, <code>this</code> prije <code>super()</code>, klasa prije deklaracije</td>
+                </tr>
+                <tr>
+                  <td><code>TypeError</code></td>
+                  <td>Vrijednost je krivog tipa za tu operaciju</td>
+                  <td>čitanje svojstva od <code>undefined</code>, poziv nečega što nije funkcija, klasa bez
+                    <code>new</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>RangeError</code></td>
+                  <td>Vrijednost izvan dopuštenog raspona</td>
+                  <td>beskonačna rekurzija, vlastita provjera kao u setteru iz 8.3</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="play" data-play data-file="tipovi-gresaka.js">
+            <script type="text/plain">
+      class Element {
+        constructor(id) { this.A_ELEMENT_ID = id; }
+      }
+
+      const pokusaji = {
+        "tipfeler u imenu": () => { const element = new Element("E1"); return elemnt; },
+        "svojstvo od undefined": () => { const cfg = {}; return cfg.dimensions.width; },
+        "klasa bez new": () => Element("E1"),
+        "this prije super()": () => {
+          class Ventilator extends Element {
+            constructor(id) { this.rpm = 1000; super(id); }
+          }
+          return new Ventilator("E2");
+        },
+        "metoda ne postoji": () => { const filtar = new Element("E3"); return filtar.ubrzaj(100); },
+      };
+
+      for (const [opis, fn] of Object.entries(pokusaji)) {
+        try {
+          fn();
+        } catch (err) {
+          console.log(`${opis.padEnd(22)} → ${err.name}: ${err.message}`);
+        }
+      }
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_debugging.asp" target="_blank"
+              rel="noopener">W3Schools — JS Debugging</a> · <a href="https://www.w3schools.com/js/js_errors.asp"
+              target="_blank" rel="noopener">JS Errors</a></p>
+        </article>
+
+        <article class="topic" id="debugging-konzola">
+          <h3><span class="tnum">9.2</span>Konzola: više od <code>console.log</code></h3>
+          <p>Najbrži alat je ispis vrijednosti <strong>prije i poslije</strong> sumnjivog retka. Objekt
+            <code>console</code> ima i metode koje taj posao olakšavaju. Ispisi iz ovog vodiča idu i u pravu konzolu
+            preglednika (<kbd>F12</kbd> → Console) — usporedi kako izgledaju tamo.
+          </p>
+          <div class="methods">
+            <div class="method"><span class="m">console.table</span>
+              <p>Niz objekata kao tablica — idealno za popis elemenata.</p>
+            </div>
+            <div class="method"><span class="m">console.group</span>
+              <p>Uvlači sljedeće ispise do <code>groupEnd()</code>.</p>
+            </div>
+            <div class="method"><span class="m">console.assert</span>
+              <p>Ispisuje poruku <strong>samo ako uvjet nije ispunjen</strong>.</p>
+            </div>
+            <div class="method"><span class="m">console.count</span>
+              <p>Broji koliko je puta ta linija izvršena.</p>
+            </div>
+            <div class="method"><span class="m">console.time</span>
+              <p>Uz <code>timeEnd()</code> mjeri koliko nešto traje.</p>
+            </div>
+            <div class="method"><span class="m">console.warn / error</span>
+              <p>Upozorenje i greška — u DevTools ih možeš filtrirati.</p>
+            </div>
+          </div>
+          <div class="play" data-play data-file="konzola.js">
+            <script type="text/plain">
+      const elements = [
+        { A_ELEMENT_ID: "E1", type: "CFG_FILTER_ELEMENT", A_LENGTH: 300 },
+        { A_ELEMENT_ID: "E2", type: "CFG_FAN_ELEMENT", A_LENGTH: 900 },
+        { A_ELEMENT_ID: "E3", type: "CFG_HEAT_EXCHANGER", A_LENGTH: "1200" },
+      ];
+
+      console.table(elements);
+
+      console.group("Provjera elemenata");
+      for (const e of elements) {
+        console.count("provjereno");
+        console.assert(typeof e.A_LENGTH === "number", `${e.A_ELEMENT_ID}: A_LENGTH nije broj →`, e.A_LENGTH);
+      }
+      console.groupEnd();
+
+      console.time("zbroj duljina");
+      const total = elements.reduce((sum, e) => sum + e.A_LENGTH, 0);
+      console.timeEnd("zbroj duljina");
+
+      console.warn("Ukupna duljina:", total, typeof total);
+      // Očekivano 2400, a dobiveno "12001200". Zašto? Popravi podatke ili zbroj s Number(e.A_LENGTH).
+    </script>
+          </div>
+          <div class="note warn"><strong>Tipične zamke koje konzola brzo otkrije</strong>
+            <p><code>5 + "5"</code> daje <code>"55"</code> (spajanje stringova), a <code>if (x = 5)</code> je dodjela,
+              ne usporedba — uvijek koristi <code>===</code>. Kad rezultat nije ono što očekuješ, ispiši i
+              <code>typeof</code> vrijednosti.
+            </p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_debugging_reference.asp" target="_blank"
+              rel="noopener">W3Schools — JS Debugging Reference</a> · <a
+              href="https://www.w3schools.com/jsref/obj_console.asp" target="_blank" rel="noopener">Console Object</a>
+          </p>
+        </article>
+
+        <article class="topic" id="debugging-breakpoint">
+          <h3><span class="tnum">9.3</span>Breakpointi i ključna riječ <code>debugger</code></h3>
+          <p><strong>Breakpoint</strong> je mjesto na kojem preglednik zaustavi izvođenje, a ti u miru pregledaš
+            vrijednosti svih varijabli. Postavljaš ga klikom na broj retka u <strong>DevTools → Sources</strong> ili
+            naredbom <code>debugger;</code> u kodu. Ako DevTools nije otvoren, <code>debugger</code> se ignorira.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tipka (Chrome / Edge)</th>
+                  <th>Radnja</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><kbd>F8</kbd></td>
+                  <td>Nastavi do sljedećeg breakpointa</td>
+                </tr>
+                <tr>
+                  <td><kbd>F10</kbd></td>
+                  <td>Sljedeći redak (preskoči ulazak u funkciju)</td>
+                </tr>
+                <tr>
+                  <td><kbd>F11</kbd></td>
+                  <td>Uđi u funkciju koja se poziva</td>
+                </tr>
+                <tr>
+                  <td><kbd>Shift</kbd>+<kbd>F11</kbd></td>
+                  <td>Izađi iz trenutne funkcije</td>
+                </tr>
+                <tr>
+                  <td>Ploče <strong>Scope</strong>, <strong>Watch</strong>, <strong>Call Stack</strong></td>
+                  <td>Trenutne vrijednosti varijabli, izrazi koje pratiš i put poziva do ovog retka</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Isprobaj: otvori DevTools (<kbd>F12</kbd>), pa pokreni primjer. Izvođenje će stati na
+            <code>debugger</code>. Prijeđi preko retka s <kbd>F10</kbd> i u ploči <strong>Scope</strong> prati
+            <code>this.rpm</code>. Primjer se u Sources vidi kao datoteka <code>debugger.js</code>
+            (<kbd>Ctrl</kbd>+<kbd>P</kbd>),
+            pa mu kasnije možeš postaviti i obični breakpoint.
+          </p>
+          <div class="play" data-play data-file="debugger.js">
+            <script type="text/plain">
+      class Ventilator {
+        constructor(id, rpm) {
+          this.A_ELEMENT_ID = id;
+          this.rpm = rpm;
+        }
+
+        // povećaj brzinu za zadani postotak
+        ubrzajPosto(postotak) {
+          debugger; // preglednik staje ovdje (samo ako je DevTools otvoren)
+          this.rpm = this.rpm * postotak / 100;
+        }
+      }
+
+      const v = new Ventilator("E2", 1000);
+      v.ubrzajPosto(10);
+      console.log(v.rpm); // očekujemo 1100 — što smo dobili i zašto?
+    </script>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_debugging_breakpoints.asp" target="_blank"
+              rel="noopener">W3Schools — JS Debugging Breakpoints</a> · <a
+              href="https://www.w3schools.com/jsref/jsref_debugger.asp" target="_blank" rel="noopener">debugger
+              Statement</a></p>
+        </article>
+
+        <article class="topic" id="debugging-vjezba">
+          <h3><span class="tnum">9.4</span>Vježba: pronađi greške</h3>
+          <p>Kod ispod ima <strong>četiri greške</strong>. Ne čitaj ga unaprijed tražeći ih — pokreni ga, pročitaj
+            poruku, ispravi jednu grešku i pokreni ponovno. Kad sve ispraviš, ispis treba biti <code>Ukupno: 1200</code>
+            i opis ventilatora.</p>
+          <div class="play" data-play data-file="pronadi-greske.js">
+            <script type="text/plain">
+      class Element {
+        constructor(id, length) {
+          this.A_ELEMENT_ID = id;
+          this.A_LENGTH = length;
+        }
+
+        opis() {
+          return `${this.A_ELEMENT_ID}: ${this.A_LENGTH} mm`;
+        }
+      }
+
+      class Ventilator extends Element {
+        constructor(id, length, rpm) {
+          this.rpm = rpm;
+          super(id, length);
+        }
+      }
+
+      const elementi = [
+        new Element("E1", 300),
+        new Ventilator("E2", "900", 1200),
+      ];
+
+      let ukupno = 0;
+      for (let i = 0; i <= elementi.length; i++) {
+        ukupno += elementi[i].A_LENGTH;
+      }
+      console.log("Ukupno:", ukupno);
+
+      const ispis = elementi[1].opis;
+      console.log(ispis());
+    </script>
+          </div>
+          <details class="solution">
+            <summary>Prikaži rješenje</summary>
+            <div>
+              <ol>
+                <li><code>ReferenceError</code> u konstruktoru <code>Ventilator</code>: <code>super(id, length)</code>
+                  mora biti prije <code>this.rpm = rpm</code>.</li>
+                <li><code>TypeError: Cannot read properties of undefined (reading 'A_LENGTH')</code>: petlja ide do
+                  <code>i &lt;= elementi.length</code>, pa zadnji krug čita nepostojeći element. Ispravno je
+                  <code>i &lt; elementi.length</code> (ili <code>for...of</code>).
+                </li>
+                <li>Ispis <code>Ukupno: 300900</code>: duljina je zadana kao string <code>"900"</code>, pa se brojevi
+                  spajaju umjesto zbrajaju. Ispravno je <code>900</code>.</li>
+                <li><code>TypeError</code> kod <code>ispis()</code>: metoda je odvojena od objekta, pa je
+                  <code>this</code> <code>undefined</code>. Pozovi <code>elementi[1].opis()</code> ili koristi
+                  <code>elementi[1].opis.bind(elementi[1])</code>.
+                </li>
+              </ol>
+            </div>
+          </details>
+          <div class="note tip"><strong>Pitaj AI, ali s porukom</strong>
+            <p>Ako tražiš pomoć (kolegu ili AI alat), uvijek priloži <strong>točnu poruku greške</strong>, redak i
+              najmanji kod koji je izaziva (korak 3). Opis „ne radi” ne pomaže nikome.</p>
+          </div>
+          <p class="src">Izvor: <a href="https://www.w3schools.com/js/js_debugging.asp" target="_blank"
+              rel="noopener">W3Schools — JS Debugging</a></p>
+        </article>
+
+        <div class="quiz-block">
+          <h3>Kviz: Debugging</h3>
+          <p class="quiz-score"></p>
+          <div class="quiz" data-answer="b">
+            <p class="quiz-q">Što znači <code>TypeError: Cannot read properties of undefined (reading 'width')</code>?
+            </p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button">Svojstvo <code>width</code> je
+                <code>undefined</code></button>
+              <button class="quiz-opt" data-opt="b" type="button">Objekt <strong>ispred</strong> <code>.width</code> je
+                <code>undefined</code></button>
+              <button class="quiz-opt" data-opt="c" type="button">Varijabla <code>width</code> nije deklarirana</button>
+            </div>
+            <p class="quiz-fb">U <code>cfg.dimensions.width</code> problem je <code>cfg.dimensions</code>. Ako
+              <code>width</code> samo ne postoji, rezultat je <code>undefined</code>, ne greška. Rješenje:
+              provjeri podatke ili koristi <code>?.</code> (4.3).
+            </p>
+          </div>
+          <div class="quiz" data-answer="c">
+            <p class="quiz-q">Što ispisuje <code>console.assert(2 + 2 === 4, "matematika ne radi")</code>?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button"><code>true</code></button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>Assertion failed: matematika ne radi</code>
+              </button>
+              <button class="quiz-opt" data-opt="c" type="button">Ništa</button>
+            </div>
+            <p class="quiz-fb"><code>console.assert</code> javlja se samo kad uvjet <strong>nije</strong> ispunjen —
+              zato je dobar za provjere koje ne zatrpavaju konzolu.</p>
+          </div>
+          <div class="quiz" data-answer="a">
+            <p class="quiz-q">U kodu je <code>debugger;</code>, a DevTools je zatvoren. Što se dogodi?</p>
+            <div class="quiz-opts">
+              <button class="quiz-opt" data-opt="a" type="button">Naredba se ignorira i kod se izvrši normalno</button>
+              <button class="quiz-opt" data-opt="b" type="button"><code>SyntaxError</code></button>
+              <button class="quiz-opt" data-opt="c" type="button">Preglednik sam otvori DevTools</button>
+            </div>
+            <p class="quiz-fb"><code>debugger</code> zaustavlja izvođenje samo kad je debugger aktivan. Ipak, prije
+              objave ga ukloni iz koda.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 10 SAMOPROVJERA ================= -->
+      <section class="chapter" id="provjera" aria-labelledby="provjera-h">
+        <div class="ch-head">
+          <span class="ch-num">10</span>
           <h2 id="provjera-h">Samoprovjera</h2>
           <p class="ch-intro">Prema dokumentu, spreman si za rad na projektu ako većinu ovoga možeš napraviti bez
             pomoći. Budi iskren prema sebi — oznake se ne spremaju.</p>
         </div>
 
         <div class="topic">
-          <div class="check-meter"><span class="count">0 / 9</span>
+          <div class="check-meter"><span class="count">0 / 15</span>
             <div class="bar"><span></span></div>
           </div>
           <ul class="checklist">
@@ -1625,6 +2763,19 @@ console.log(s.size);</code></pre>
                   koristiti umjesto objekta i niza.</span><a class="go" href="#mapset-kada">5.3</a></label></li>
             <li><label><input type="checkbox"> <span>Pratim tok <code>import</code> / <code>export</code> kroz više
                   datoteka.</span><a class="go" href="#moduli-kompozicija">6.2</a></label></li>
+            <li><label><input type="checkbox"> <span>Pišem konstruktorsku funkciju i dodajem zajedničke metode na
+                  <code>prototype</code>.</span><a class="go" href="#prototipovi-prototype">7.2</a></label></li>
+            <li><label><input type="checkbox"> <span>Objašnjavam lanac prototipova i razliku između vlastitog i
+                  naslijeđenog svojstva.</span><a class="go" href="#prototipovi-prototype">7.2</a></label></li>
+            <li><label><input type="checkbox"> <span>Nasljeđujem klase s <code>extends</code> i <code>super</code> te
+                  nadjačavam metode.</span><a class="go" href="#klase-extends">8.2</a></label></li>
+            <li><label><input type="checkbox"> <span>Koristim gettere, settere i statičke članove klase.</span><a
+                  class="go" href="#klase-getset">8.3</a></label></li>
+            <li><label><input type="checkbox"> <span>Iz poruke greške prepoznajem tip, uzrok i redak.</span><a
+                  class="go" href="#debugging-postupak">9.1</a></label></li>
+            <li><label><input type="checkbox"> <span>Koristim <code>console.table</code>, <code>console.assert</code>,
+                  breakpointe i <code>debugger</code> u DevTools.</span><a class="go"
+                  href="#debugging-breakpoint">9.3</a></label></li>
           </ul>
           <p class="check-msg" aria-live="polite"></p>
         </div>
@@ -1632,9 +2783,10 @@ console.log(s.size);</code></pre>
         <footer class="footer">
           <h2>Izvori</h2>
           <p>Sadržaj je pripremljen prema <a href="https://www.w3schools.com/js/default.asp" target="_blank"
-              rel="noopener">W3Schools JavaScript Tutorialu</a> i dokumentu „Development Skills Overview”. 
-              <br>
-              Korištene stranice:</p>
+              rel="noopener">W3Schools JavaScript Tutorialu</a> i dokumentu „Development Skills Overview”.
+            <br>
+            Korištene stranice:
+          </p>
           <ul>
             <li><a href="https://www.w3schools.com/js/js_intro.asp" target="_blank" rel="noopener">JS Introduction</a>
             </li>
@@ -1650,7 +2802,8 @@ console.log(s.size);</code></pre>
             <li><a href="https://www.w3schools.com/js/js_if_else.asp" target="_blank" rel="noopener">JS if else</a> · <a
                 href="https://www.w3schools.com/js/js_switch.asp" target="_blank" rel="noopener">JS Switch</a></li>
             <li><a href="https://www.w3schools.com/js/js_loop_forof.asp" target="_blank" rel="noopener">JS For Of</a> ·
-              <a href="https://www.w3schools.com/js/js_errors.asp" target="_blank" rel="noopener">JS Errors</a></li>
+              <a href="https://www.w3schools.com/js/js_errors.asp" target="_blank" rel="noopener">JS Errors</a>
+            </li>
             <li><a href="https://www.w3schools.com/js/js_arrays.asp" target="_blank" rel="noopener">JS Arrays</a> · <a
                 href="https://www.w3schools.com/js/js_array_iteration.asp" target="_blank" rel="noopener">JS Array
                 Iteration</a></li>
@@ -1666,6 +2819,19 @@ console.log(s.size);</code></pre>
             <li><a href="https://www.w3schools.com/js/js_maps.asp" target="_blank" rel="noopener">JS Maps</a> · <a
                 href="https://www.w3schools.com/js/js_sets.asp" target="_blank" rel="noopener">JS Sets</a></li>
             <li><a href="https://www.w3schools.com/js/js_modules.asp" target="_blank" rel="noopener">JS Modules</a></li>
+            <li><a href="https://www.w3schools.com/js/js_object_constructors.asp" target="_blank" rel="noopener">JS
+                Object Constructors</a> · <a href="https://www.w3schools.com/js/js_object_prototypes.asp"
+                target="_blank" rel="noopener">JS Object Prototypes</a></li>
+            <li><a href="https://www.w3schools.com/js/js_classes.asp" target="_blank" rel="noopener">JS Classes</a> · <a
+                href="https://www.w3schools.com/js/js_class_inheritance.asp" target="_blank" rel="noopener">JS Class
+                Inheritance</a> · <a href="https://www.w3schools.com/js/js_class_static.asp" target="_blank"
+                rel="noopener">JS Static Methods</a></li>
+            <li><a href="https://www.w3schools.com/js/js_debugging.asp" target="_blank" rel="noopener">JS Debugging</a>
+              · <a href="https://www.w3schools.com/js/js_debugging_breakpoints.asp" target="_blank"
+                rel="noopener">Debugging Breakpoints</a></li>
+            <li><a href="https://www.w3schools.com/js/js_debugging_reference.asp" target="_blank" rel="noopener">JS
+                Debugging Reference</a> · <a href="https://www.w3schools.com/jsref/jsref_debugger.asp" target="_blank"
+                rel="noopener">debugger Statement</a></li>
           </ul>
         </footer>
       </section>

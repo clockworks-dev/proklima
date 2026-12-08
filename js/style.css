@@ -284,6 +284,44 @@ pre.static { margin: 0; padding: var(--space-4) var(--space-5); overflow-x: auto
 .footer ul { columns: 2 16rem; padding-left: 1.1em; margin: 0 0 var(--space-6); font-size: var(--text-xs); }
 .footer li { margin-bottom: var(--space-1); break-inside: avoid; }
 
+/* ---------- Lanac prototipova / koraci (poglavlja 07–09) ---------- */
+.chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-2); margin: var(--space-6) 0; max-width: 62rem; list-style: none; padding: 0 !important; }
+.chain li { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.chain li + li::before { content: "→"; font-family: var(--font-mono); color: var(--color-text-muted); }
+.chain-box { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); font-size: var(--text-sm); line-height: 1.4; }
+.chain-box code { white-space: nowrap; }
+.chain-box small { display: block; color: var(--color-text-muted); font-size: var(--text-xs); }
+.chain-box.own { border-color: var(--color-text); }
+.chain-box.end { background: transparent; border-style: dashed; color: var(--color-text-muted); }
+.chain.steps .chain-box { min-width: 9.5rem; }
+.chain.steps .chain-box b { display: block; font-family: var(--font-display); font-size: var(--text-base); }
+
+/* tipke */
+kbd { font-size: 0.82em; background: var(--color-surface); border: 1px solid var(--color-border); border-bottom-width: 2px; border-radius: var(--radius-sm); padding: 0.05em 0.4em; white-space: nowrap; }
+
+/* rješenja vježbi */
+.solution { max-width: var(--prose); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); margin: var(--space-6) 0; }
+.solution summary { cursor: pointer; padding: var(--space-3) var(--space-5); font-weight: 700; font-size: var(--text-sm); min-height: 44px; display: flex; align-items: center; }
+.solution summary:hover { background: var(--color-surface-2); }
+.solution[open] summary { border-bottom: 1px solid var(--color-divider); }
+.solution > div { padding: var(--space-4) var(--space-5); font-size: var(--text-sm); }
+.solution ol { margin: 0; padding-left: 1.25em; }
+.solution li { margin-bottom: var(--space-2); }
+.tasks li { margin-bottom: var(--space-3); }
+
+/* dodatni ispisi konzole */
+.console .info { color: #a8d4ff; }
+.console .group { font-weight: 700; }
+.console .group::before { content: "▾ "; }
+.console .table { white-space: pre; overflow-x: auto; line-height: 1.35; }
+.console .table::before { content: ""; }
+
+@media (max-width: 640px) {
+  .chain { flex-direction: column; align-items: flex-start; }
+  .chain li + li::before { content: "↓"; }
+  .chain li { flex-direction: column; align-items: flex-start; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
   .hero { grid-template-columns: 1fr; align-items: start; }

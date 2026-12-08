@@ -1,5 +1,7 @@
 // ---------- Isticanje sintakse ----------
-const KEYWORDS = new Set(('const let var function return if else switch case default break continue for of in while do new throw try catch finally typeof instanceof import export from as class extends this async await delete void yield').split(' '));
+const KEYWORDS = new Set(('const let var function return if else switch case default break continue for of in while do new throw try catch finally typeof instanceof import export from as class extends this async await delete void yield super static debugger').split(' '));
+// get/set su ključne riječi samo ispred imena metode u klasi (ne kod map.get(...))
+const CONTEXT_KW = new Set(['get', 'set']);
 const LITERALS = new Set(['true', 'false', 'null', 'undefined', 'NaN', 'Infinity']);
 
 const TOKEN_RE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\[\s\S]|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g;
@@ -21,6 +23,7 @@ function highlight(code) {
     else if (ident) {
       const rest = code.slice(TOKEN_RE.lastIndex);
       if (KEYWORDS.has(tok)) out += `<span class="tok-kw">${tok}</span>`;
+      else if (CONTEXT_KW.has(tok) && prevSig !== '.' && /^[ \t]+[A-Za-z_$#]/.test(rest)) out += `<span class="tok-kw">${tok}</span>`;
       else if (LITERALS.has(tok)) out += `<span class="tok-lit">${tok}</span>`;
       else if (/^\s*\(/.test(rest)) out += `<span class="tok-fn">${tok}</span>`;
       else if (prevSig === '.' || prevSig === '?.') out += `<span class="tok-prop">${tok}</span>`;
@@ -62,31 +65,134 @@ function fmt(v, depth = 0, top = true) {
     return `Set(${v.size}) { ${parts.join(', ')} }`;
   }
   if (typeof v === 'object') {
+    // ime klase / konstruktora ispred objekta, kao u konzoli preglednika: Ventilator { ... }
+    const proto = Object.getPrototypeOf(v);
+    const ctor = proto && Object.hasOwn(proto, 'constructor') ? proto.constructor : null;
+    const prefix = proto === null ? '[Object: null prototype] ' : ctor && ctor !== Object && ctor.name ? ctor.name + ' ' : '';
     const keys = Object.keys(v);
-    if (!keys.length) return '{}';
+    if (!keys.length) return prefix + '{}';
     const parts = keys.map((k) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)}: ${fmt(v[k], depth + 1, false)}`);
-    const flat = `{ ${parts.join(', ')} }`;
+    const flat = `${prefix}{ ${parts.join(', ')} }`;
     if (flat.length <= 72 && !flat.includes('\n')) return flat;
-    return `{\n${parts.map((p) => pad.repeat(depth + 1) + p).join(',\n')}\n${pad.repeat(depth)}}`;
+    return `${prefix}{\n${parts.map((p) => pad.repeat(depth + 1) + p).join(',\n')}\n${pad.repeat(depth)}}`;
   }
   return String(v);
 }
 
-function makeConsole(outEl) {
-  outEl.innerHTML = '';
-  const write = (cls) => (...args) => {
-    const line = document.createElement('span');
-    line.className = 'line ' + cls;
-    line.textContent = args.map((a) => fmt(a)).join(' ');
-    outEl.appendChild(line);
-  };
-  return { log: write(''), info: write(''), warn: write('warn'), error: write('err'), table: write('') };
+// Ćelija tablice za console.table — kratko i u jednom retku
+function cell(v) {
+  const t = typeof v === 'string' ? JSON.stringify(v) : fmt(v, 3, false);
+  const one = t.replace(/\s*\n\s*/g, ' ');
+  return one.length > 28 ? one.slice(0, 27) + '…' : one;
 }
 
-function printError(con, err) {
+function renderTable(data) {
+  if (data === null || typeof data !== 'object') return null;
+  const rows = data instanceof Map ? [...data] : Object.entries(data);
+  if (!rows.length) return null;
+  const cols = [];
+  let hasValues = false;
+  for (const [, row] of rows) {
+    if (row !== null && typeof row === 'object' && !Array.isArray(row)) {
+      Object.keys(row).forEach((k) => { if (!cols.includes(k)) cols.push(k); });
+    } else hasValues = true;
+  }
+  const head = ['(index)', ...cols, ...(hasValues ? ['Values'] : [])];
+  const body = rows.map(([k, row]) => {
+    const isObj = row !== null && typeof row === 'object' && !Array.isArray(row);
+    return [String(k), ...cols.map((c) => (isObj && c in row ? cell(row[c]) : '')), ...(hasValues ? [isObj ? '' : cell(row)] : [])];
+  });
+  const w = head.map((h, i) => Math.max(h.length, ...body.map((r) => r[i].length)));
+  const line = (l, m, r) => l + w.map((n) => '─'.repeat(n + 2)).join(m) + r;
+  const row = (cells) => '│' + cells.map((c, i) => ' ' + c.padEnd(w[i]) + ' ').join('│') + '│';
+  return [line('┌', '┬', '┐'), row(head), line('├', '┼', '┤'), ...body.map(row), line('└', '┴', '┘')].join('\n');
+}
+
+function makeConsole(outEl) {
+  outEl.innerHTML = '';
+  const real = window.console; // ispisi idu i u pravu konzolu preglednika (F12)
+  let indent = 0;
+  const counts = {};
+  const timers = {};
+  const print = (cls, text) => {
+    const line = document.createElement('span');
+    line.className = 'line ' + cls;
+    if (indent) line.style.paddingLeft = `${indent * 1.25}em`;
+    line.textContent = text;
+    outEl.appendChild(line);
+  };
+  const write = (cls, method) => (...args) => {
+    print(cls, args.map((a) => fmt(a)).join(' '));
+    real[method](...args);
+  };
+  return {
+    log: write('', 'log'),
+    info: write('info', 'info'),
+    debug: write('', 'debug'),
+    warn: write('warn', 'warn'),
+    error: write('err', 'error'),
+    dir: write('', 'dir'),
+    table(data) {
+      const t = renderTable(data);
+      if (t) print('table', t); else print('', fmt(data));
+      real.table(data);
+    },
+    group(...label) {
+      print('group', label.length ? label.map((a) => fmt(a)).join(' ') : 'console.group');
+      indent++;
+      real.group(...label);
+    },
+    groupCollapsed(...label) { this.group(...label); },
+    groupEnd() { indent = Math.max(0, indent - 1); real.groupEnd(); },
+    assert(cond, ...args) {
+      if (!cond) print('err', 'Assertion failed: ' + (args.length ? args.map((a) => fmt(a)).join(' ') : 'console.assert'));
+      real.assert(cond, ...args);
+    },
+    count(label = 'default') {
+      counts[label] = (counts[label] || 0) + 1;
+      print('', `${label}: ${counts[label]}`);
+      real.count(label);
+    },
+    countReset(label = 'default') { counts[label] = 0; real.countReset(label); },
+    time(label = 'default') { timers[label] = performance.now(); real.time(label); },
+    timeEnd(label = 'default') {
+      if (timers[label] === undefined) { print('warn', `Timer "${label}" ne postoji`); return; }
+      print('', `${label}: ${(performance.now() - timers[label]).toFixed(3)} ms`);
+      delete timers[label];
+      real.timeEnd(label);
+    },
+    trace(...args) {
+      print('', 'console.trace ' + args.map((a) => fmt(a)).join(' ') + ' (stog poziva je u konzoli preglednika, F12)');
+      real.trace(...args);
+    },
+    clear() { outEl.innerHTML = ''; },
+  };
+}
+
+// Koliko redaka new Function dodaje ispred koda — mjeri se jednom, radi u svim preglednicima
+const LINE_OFFSET = (() => {
+  try { new Function('console', '"use strict";\nthrow new Error("probe");\n//# sourceURL=__probe.js')(); }
+  catch (e) {
+    const m = String(e.stack || '').match(/__probe\.js:(\d+)/);
+    if (m) return Number(m[1]) - 1;
+  }
+  return null;
+})();
+
+function errorLine(err, fname) {
+  if (LINE_OFFSET === null || !err || !err.stack || !fname) return null;
+  const safe = fname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = String(err.stack).match(new RegExp(safe + ':(\\d+)'));
+  if (!m) return null;
+  const n = Number(m[1]) - LINE_OFFSET;
+  return n > 0 ? n : null;
+}
+
+function printError(con, err, fname) {
   const name = err && err.name ? err.name : 'Error';
   const msg = err && err.message !== undefined ? err.message : String(err);
-  con.error(`Neuhvaćena greška — ${name}: ${msg}`);
+  const line = errorLine(err, fname);
+  con.error(`Neuhvaćena greška — ${name}: ${msg}${line ? ` (redak ${line})` : ''}`);
 }
 
 // ---------- Uređivač ----------
@@ -129,10 +235,11 @@ function dedent(s) {
 }
 
 // ---------- Primjeri koje se može pokrenuti ----------
-function runCode(code, outEl) {
+function runCode(code, outEl, fname) {
   const con = makeConsole(outEl);
   try {
-    const fn = new Function('console', '"use strict";\n' + code);
+    // sourceURL: u DevTools → Sources primjer se vidi pod svojim imenom (npr. debugger.js)
+    const fn = new Function('console', '"use strict";\n' + code + (fname ? `\n//# sourceURL=${fname}` : ''));
     const res = fn(con);
     if (!outEl.childElementCount) {
       const s = document.createElement('span');
@@ -141,7 +248,7 @@ function runCode(code, outEl) {
       outEl.appendChild(s);
     }
   } catch (err) {
-    printError(con, err);
+    printError(con, err, fname);
   }
 }
 
@@ -163,7 +270,7 @@ document.querySelectorAll('.play[data-play]').forEach((play, i) => {
   out.className = 'console';
   out.setAttribute('aria-live', 'polite');
   play.appendChild(out);
-  const run = () => runCode(ed.ta.value, out);
+  const run = () => runCode(ed.ta.value, out, fname);
   play.querySelector('[data-run]').addEventListener('click', run);
   play.addEventListener('run', run);
   play.querySelector('[data-reset]').addEventListener('click', () => { ed.ta.value = original; ed.render(); out.innerHTML = ''; });
